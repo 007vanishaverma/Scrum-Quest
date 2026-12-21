@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scrum Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a bright, polished mobile-adventure game: joyful, glossy, readable by kids and execs
+   IDEA: a game cartridge world: sunset skies, islands, a dojo, a theatre stage, a corkboard lagoon
+   PICTURE: painted title landscape, island world map with landmarks, a themed set for every level
+   COLOUR and TYPE: night-ocean blue ground, sunflower gold, mango, coral, mint, sky; Lilita One + Nunito
+   LAYOUT: glass HUD, one centred stage up to 1000px, glossy panels that stack on phones */
+:root{color-scheme:dark;--deep:#081236;--n1:#0b1a52;--n2:#14307f;--sky:#4fa8ff;--mint:#2de2c6;--sun:#ffd23f;--mango:#ff9f43;--coral:#ff5d73;--ink:#fff;--mute:#c4d3ff;--line:#ffffff24;--disp:"Lilita One","Arial Rounded MT Bold",Nunito,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{min-height:100%;background:#0d3f7a}body{min-height:100vh}
+body{margin:0;color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;
+ background:radial-gradient(1200px 600px at 15% -10%,#ff5d7333,transparent 60%),radial-gradient(900px 600px at 110% 110%,#2de2c62e,transparent 60%),linear-gradient(180deg,#0a1546,#11307a 60%,#0d4f86);background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.7;
+ background-image:radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 80px 120px,#fff,transparent),radial-gradient(1.5px 1.5px at 160px 60px,#fff9,transparent),radial-gradient(1px 1px at 220px 180px,#fff,transparent),radial-gradient(1px 1px at 300px 90px,#fffa,transparent);background-size:340px 220px;animation:tw 6s ease-in-out infinite alternate}
+@keyframes tw{to{opacity:.35}}
+h1,h2,h3{font-family:var(--disp);font-weight:400;line-height:1.05;margin:0;text-wrap:balance;letter-spacing:.5px}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+/* HUD */
+.hud{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px max(3vw,12px);background:linear-gradient(#081236ee,#0b1a52dd);backdrop-filter:blur(8px);border-bottom:2px solid #ffffff1c;box-shadow:0 8px 24px #0006}
+.hud.hide{display:none}
+.hud .logo{font:22px var(--disp);background:linear-gradient(#ffe066,#ff9f43);-webkit-background-clip:text;background-clip:text;color:transparent;border:0;margin-right:auto;padding:4px 0;filter:drop-shadow(0 2px 0 #7a3300)}
+.pill{display:flex;align-items:center;gap:6px;background:#ffffff14;border:2px solid #ffffff22;border-radius:99px;padding:5px 12px 5px 6px;font:18px var(--disp);box-shadow:inset 0 1px 0 #fff3}
+.pill svg{width:24px;height:24px;flex:none}
+.hearts{display:flex;gap:2px}.hearts svg{width:22px;height:22px}.hearts .off{opacity:.18;filter:grayscale(1)}
+.icob{width:44px;height:44px;border-radius:50%;border:2px solid #ffffff2a;background:#ffffff14;display:grid;place-items:center}
+.icob svg{width:22px;height:22px}
+.stage{max-width:1000px;margin:0 auto;padding:clamp(14px,3vw,30px) max(3vw,12px) 44px}
+.screen{display:none}.screen.on{display:block;animation:in .4s cubic-bezier(.2,1.2,.4,1)}
+@keyframes in{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+/* buttons */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;border:3px solid #ffffff55;border-radius:20px;padding:12px 26px;min-height:58px;font:24px var(--disp);color:#fff;letter-spacing:.5px;text-shadow:0 2px 0 #0005;background:linear-gradient(#ffc04d,#ff7a1a);box-shadow:0 7px 0 #b9500b,0 14px 24px #0007,inset 0 3px 0 #fff8;transition:transform .08s,box-shadow .08s;overflow:hidden}
+.btn::after{content:"";position:absolute;left:8px;right:8px;top:4px;height:42%;border-radius:14px;background:linear-gradient(#ffffff66,#fff0);pointer-events:none}
+.btn:hover{filter:brightness(1.07)}
+.btn:active{transform:translateY(5px);box-shadow:0 2px 0 #b9500b,0 6px 12px #0007,inset 0 3px 0 #fff8}
+.btn.green{background:linear-gradient(#5ff5b0,#14b88a);box-shadow:0 7px 0 #0b7d5c,0 14px 24px #0007,inset 0 3px 0 #fff8}
+.btn.blue{background:linear-gradient(#7cc4ff,#2f74e8);box-shadow:0 7px 0 #1b4aa5,0 14px 24px #0007,inset 0 3px 0 #fff8}
+.btn kbd{font:800 11px Nunito,sans-serif;background:#0003;border-radius:6px;padding:3px 6px;text-shadow:none}
+.panel{position:relative;background:linear-gradient(160deg,#1f3f9a,#122a72 70%);border:3px solid #ffffff2a;border-radius:28px;padding:clamp(18px,3vw,30px);box-shadow:0 22px 44px #0008,inset 0 2px 0 #ffffff30}
+.tag{display:inline-block;font:15px var(--disp);letter-spacing:1px;color:#081236;background:var(--sun);border-radius:10px;padding:4px 10px;box-shadow:0 3px 0 #b88a00}
+/* title */
+.hero{position:relative;border-radius:34px;overflow:hidden;min-height:min(86vh,720px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:36px 16px 40px;box-shadow:0 30px 60px #000a,0 0 0 4px #ffffff22}
+.hero>svg.scene{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.hero>*:not(.scene){position:relative;z-index:1}
+.logo-big{font:clamp(54px,12vw,118px)/.92 var(--disp);margin:0;background:linear-gradient(180deg,#fff6a8 0%,#ffd23f 40%,#ff9f43 75%,#ff5d73 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #a2330d) drop-shadow(0 8px 0 #5a1606) drop-shadow(0 18px 18px #0009);transform:rotate(-3deg);animation:logo 3s ease-in-out infinite}
+@keyframes logo{50%{transform:rotate(-1deg) scale(1.03)}}
+.subl{font:clamp(18px,3vw,26px) var(--disp);color:#fff;text-shadow:0 3px 0 #0b1a52,0 6px 12px #0008;margin:14px 0 6px}
+.tagline{max-width:50ch;margin:0 auto 18px;color:#eaf1ff;font-weight:700;text-shadow:0 2px 6px #0009}
+.bossrow{display:flex;justify-content:center;align-items:flex-end;gap:clamp(4px,2.5vw,30px);margin:6px 0 22px;flex-wrap:wrap}
+.bossrow figure{margin:0;width:clamp(76px,15vw,128px);text-align:center}
+.bossrow figure svg{width:100%;height:auto;filter:drop-shadow(0 10px 10px #0007)}
+.bossrow figure:nth-child(odd) svg{animation:bob 1.5s ease-in-out infinite}
+.bossrow figure:nth-child(even) svg{animation:bob 1.5s ease-in-out .75s infinite}
+.bossrow figcaption{font:13px var(--disp);letter-spacing:.5px;color:#fff;background:#081236aa;border-radius:8px;padding:3px 6px;display:inline-block;margin-top:4px}
+.pulse{animation:pls 1.4s ease-in-out infinite}
+@keyframes pls{50%{transform:scale(1.07)}}
+@keyframes bob{50%{transform:translateY(-10px)}}
+/* select */
+.selh{text-align:center;margin-bottom:22px}
+.selh h2{font-size:clamp(34px,6vw,54px);background:linear-gradient(#fff,#ffe9a0);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #0b1a52)}
+.selh p{color:var(--mute);font-weight:700;margin:8px 0 0}
+.chars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.char{position:relative;border:4px solid #ffffff40;border-radius:26px;padding:18px 14px 16px;text-align:center;overflow:hidden;box-shadow:0 10px 0 #0005,0 18px 30px #0007;transition:transform .18s,box-shadow .18s}
+.char::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 32%,#ffffff55,transparent 46%);pointer-events:none}
+.char:hover,.char:focus-visible{transform:translateY(-10px) rotate(-1deg);box-shadow:0 16px 0 #0005,0 26px 40px #000a,0 0 0 4px var(--sun)}
+.char .ped{position:relative;width:78%;max-width:130px;margin:0 auto}
+.char .ped svg{width:100%;height:auto;display:block;filter:drop-shadow(0 10px 8px #0006)}
+.char b{display:block;font:30px var(--disp);color:#fff;text-shadow:0 3px 0 #0004;margin:8px 0 4px}
+.char .pw{display:inline-block;font:13px var(--disp);letter-spacing:.5px;background:#fff;color:#0b1a52;border-radius:9px;padding:3px 9px;box-shadow:0 3px 0 #0003}
+.stats{display:grid;gap:5px;margin:12px 4px 4px;text-align:left}
+.stats div{display:grid;grid-template-columns:minmax(0,1fr) 70px;align-items:center;font:800 12px Nunito,sans-serif;color:#fff}
+.stats i{display:flex;gap:3px}.stats i u{flex:1;height:9px;border-radius:3px;background:#0003;text-decoration:none}.stats i u.f{background:#fff}
+/* map */
+.mapwrap{position:relative;border-radius:30px;overflow:hidden;box-shadow:0 26px 50px #000a,0 0 0 5px #ffffff26}
+.mapwrap svg{display:block;width:100%;height:auto}
+.node{cursor:default}.node.next{cursor:pointer}
+.node.next .ring{animation:ring 1.3s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes ring{from{transform:scale(.9);opacity:1}to{transform:scale(1.7);opacity:0}}
+.maplbl{font:30px var(--disp);fill:#fff;paint-order:stroke;stroke:#08304f;stroke-width:8px;stroke-linejoin:round;letter-spacing:.5px}
+.drift{animation:drift 40s linear infinite}
+@keyframes drift{from{transform:translateX(-120px)}to{transform:translateX(1120px)}}
+.wv{animation:wv 3s ease-in-out infinite alternate}
+@keyframes wv{to{transform:translateX(14px)}}
+#heroB{animation:bob 1.2s ease-in-out infinite}
+.nextbar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-top:18px}
+.nextbar p{margin:0;font-weight:700;color:#eaf1ff}
+.nextbar p b{font:20px var(--disp);color:var(--sun);font-weight:400}
+/* intro */
+.intro{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px}
+.intro h2{font-size:clamp(38px,6vw,58px);margin:12px 0 2px;color:#fff;text-shadow:0 4px 0 #0b1a52}
+.intro .cer{color:var(--sun);font:20px var(--disp);margin:0 0 14px}
+.story{font-size:18px;font-weight:600}
+.chaos{display:flex;gap:12px;align-items:flex-start;background:linear-gradient(135deg,#ff5d7340,#ff9f4326);border:2px solid #ff5d7388;border-radius:18px;padding:14px;margin:16px 0 0}
+.chaos svg{width:34px;height:34px;flex:none}
+.chaos b{font:19px var(--disp);color:#ffb3bd;font-weight:400;display:block}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;border-radius:22px;padding:14px 8px 6px;margin:-4px -4px 10px}
+.vs svg{width:100%;height:auto;filter:drop-shadow(0 10px 8px #0007)}
+.vs .bz{animation:bob 1.6s ease-in-out infinite}
+.vsb{font:34px var(--disp);color:#fff;background:linear-gradient(#ff5d73,#c81d3a);border:3px solid #fff;border-radius:50%;width:66px;height:66px;display:grid;place-items:center;transform:rotate(-8deg);box-shadow:0 6px 0 #7a0b1f}
+.bossname{text-align:center;font:24px var(--disp);color:#ffb3bd}
+.taunt{text-align:center;font-style:italic;font-weight:700;color:var(--mute);margin:4px 0 12px}
+.how{background:#08123666;border:2px solid #ffffff1f;border-radius:18px;padding:12px 14px;font-size:15px;font-weight:600}
+.how b{font:17px var(--disp);color:var(--mint);font-weight:400;display:block;margin-bottom:4px}
+/* arena */
+.arena{position:relative;border-radius:28px;overflow:hidden;box-shadow:0 26px 50px #000a,0 0 0 5px #ffffff26;background:#0b1a52}
+.arena.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translate(-9px,3px)}40%{transform:translate(8px,-3px)}60%{transform:translate(-6px,3px)}80%{transform:translate(4px,-1px)}}
+.gbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 14px;background:linear-gradient(#081236,#0b1a52);font:18px var(--disp);position:relative;z-index:3}
+.gbar .tm{margin-left:auto;display:flex;align-items:center;gap:6px;background:var(--sun);color:#081236;border-radius:12px;padding:2px 12px;box-shadow:0 3px 0 #b88a00;min-width:76px;justify-content:center}
+.gbar .tm.low{background:var(--coral);color:#fff;box-shadow:0 3px 0 #9a1d33;animation:pls .5s infinite}
+.capbar{flex:1 1 120px;height:18px;border-radius:10px;background:#ffffff1a;overflow:hidden;max-width:240px;border:2px solid #ffffff2a}
+.capbar i{display:block;height:100%;width:0;background:linear-gradient(#7affe6,#14b8a0);transition:width .2s;border-radius:8px}
+.combo{color:var(--sun);text-shadow:0 2px 0 #b9500b;animation:pls .6s infinite}
+.cv{display:block;width:min(100%,calc((100vh - 200px)*1.6));aspect-ratio:8/5;margin:0 auto;touch-action:none}
+.ctl{margin:0;padding:10px 14px;color:#eaf1ff;font-weight:700;font-size:14px;text-align:center;background:linear-gradient(#0b1a52,#081236);position:relative;z-index:3}
+.ctl b.r{color:#ff8c9b}
+.pop{position:absolute;font:22px var(--disp);pointer-events:none;animation:popup .9s ease-out forwards;z-index:9;white-space:nowrap;transform:translate(-50%,0);paint-order:stroke;-webkit-text-stroke:5px #081236;text-shadow:0 4px 0 #0006}
+@keyframes popup{0%{transform:translate(-50%,0) scale(.6)}20%{transform:translate(-50%,-10px) scale(1.15)}to{transform:translate(-50%,-70px) scale(1);opacity:0}}
+/* daily: dojo */
+.dojo{position:relative;background:linear-gradient(#f4e2bf 0 26%,#7a3e1b 26% 28%,transparent 28%),repeating-linear-gradient(90deg,#c88a4c 0 70px,#bd7f42 70px 72px,#c4864a 72px 140px,#b87a3e 140px 142px);padding:clamp(14px,3vw,26px) clamp(10px,3vw,26px) clamp(10px,2vw,20px)}
+.dojo::before{content:"";position:absolute;left:0;right:0;top:0;height:26%;background:linear-gradient(90deg,transparent 0 calc(25% - 3px),#7a3e1b calc(25% - 3px) 25%,transparent 25% calc(50% - 3px),#7a3e1b calc(50% - 3px) 50%,transparent 50% calc(75% - 3px),#7a3e1b calc(75% - 3px) 75%,transparent 75%),linear-gradient(transparent 0 calc(50% - 2px),#7a3e1b55 calc(50% - 2px) 50%,transparent 50%)}
+.holes{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,2vw,18px);max-width:min(520px,calc(100vh - 250px));margin:0 auto}
+.hole{position:relative;aspect-ratio:1/1;border:0;background:none;overflow:hidden;padding:0;border-radius:0 0 30px 30px}
+.hole::before{content:"";position:absolute;left:7%;right:7%;bottom:6%;height:28%;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#000 0 45%,#2a1407 70%);box-shadow:0 0 0 6px #ffd23f,0 0 0 10px #8a4a12,0 8px 0 10px #0004;z-index:0}
+.hole::after{content:"";position:absolute;left:0;right:0;bottom:0;height:20%;background:#c4864a;z-index:2;border-top:0}
+.hole .rim{position:absolute;left:7%;right:7%;bottom:6%;height:14%;border-radius:0 0 999px 999px;border:6px solid #ffd23f;border-top:0;z-index:3;box-shadow:0 4px 0 4px #8a4a12}
+.mole{position:absolute;left:14%;right:14%;bottom:-100%;height:100%;transition:bottom .14s cubic-bezier(.3,1.5,.6,1);z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.hole.up .mole{bottom:13%}
+.mole svg{width:78%;height:auto;display:block}
+.bub{position:relative;font:900 clamp(10px,2.3vw,14px)/1.15 Nunito,sans-serif;padding:5px 9px;border-radius:12px;margin-bottom:5px;max-width:112%;text-align:center;box-shadow:0 3px 0 #0003;white-space:nowrap}
+.bub::after{content:"";position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);border:7px solid transparent;border-bottom:0;border-top-color:inherit}
+.bub.b{background:var(--coral);color:#fff;border-color:var(--coral)}.bub.r{background:#fff;color:#0b1a52;border-color:#fff}
+.hole .k{position:absolute;top:4px;left:6px;font:12px var(--disp);color:#7a3e1b;z-index:4;opacity:.7}
+.hole.hit .mole{filter:brightness(1.5) saturate(1.4)}
+/* review: stage */
+.stagebg{position:relative;padding:clamp(18px,3vw,30px) clamp(40px,10%,90px) 22px;background:radial-gradient(ellipse 40% 60% at 50% 30%,#fff3,transparent 70%),radial-gradient(ellipse at 50% 120%,#ffd23f44,transparent 60%),linear-gradient(#3b1240,#22093a 70%,#7a4520 70% 72%,#a4652e 72%)}
+.stagebg::before,.stagebg::after{content:"";position:absolute;top:0;bottom:0;width:clamp(30px,9%,80px);background:repeating-linear-gradient(90deg,#9e0f26 0 10px,#d7263d 10px 20px,#b5162f 20px 26px);box-shadow:inset -10px 0 20px #0006;z-index:1}
+.stagebg::before{left:0;border-radius:0 0 60px 0}.stagebg::after{right:0;border-radius:0 0 0 60px;box-shadow:inset 10px 0 20px #0006}
+.valance{position:absolute;left:0;right:0;top:0;height:26px;z-index:2;background:radial-gradient(circle at 15px 0,#d7263d 0 18px,transparent 19px) 0 0/30px 26px repeat-x;filter:drop-shadow(0 4px 0 #ffd23f)}
+.rv{position:relative;z-index:2;display:grid;gap:16px}
+.cust{display:flex;align-items:center;gap:16px;justify-content:center;margin-top:12px}
+.cust svg.av{width:96px;height:96px;flex:none;filter:drop-shadow(0 8px 8px #0008)}
+.wish{background:#fff;color:#0b1a52;border-radius:22px;padding:10px 20px;text-align:center;position:relative;box-shadow:0 6px 0 #c4d3ff,0 14px 24px #0008}
+.wish::before{content:"";position:absolute;left:-14px;top:42%;border:9px solid transparent;border-right:14px solid #fff;border-left:0}
+.wish small{display:block;font:15px var(--disp);color:#d7263d}
+.wish svg{width:84px;height:84px;display:block;margin:auto}
+.tbar{height:16px;border-radius:10px;background:#0006;overflow:hidden;max-width:520px;width:100%;margin:0 auto;border:2px solid #ffffff33}
+.tbar i{display:block;height:100%;background:linear-gradient(90deg,#ff5d73,#ffd23f,#5ff5b0);width:100%;border-radius:8px}
+.opts4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:640px;margin:0 auto;width:100%}
+.inc{background:linear-gradient(#ffffff,#e4ebff);border:4px solid #fff;border-radius:22px;padding:10px 6px 6px;box-shadow:0 7px 0 #8a9bd6,0 14px 20px #0007;transition:transform .1s}
+.inc:hover{transform:translateY(-4px)}.inc:active{transform:translateY(4px);box-shadow:0 2px 0 #8a9bd6}
+.inc svg{width:100%;max-width:86px;height:auto;display:block;margin:auto}
+.inc span{font:16px var(--disp);color:#5a6aa8}
+.inc.ok{border-color:var(--mint);box-shadow:0 7px 0 #0b7d5c,0 0 24px #2de2c6}.inc.no{border-color:var(--coral);box-shadow:0 7px 0 #9a1d33;filter:saturate(.5)}
+.flash{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) scale(.5) rotate(-6deg);font:clamp(24px,5vw,38px) var(--disp);background:linear-gradient(#ffd23f,#ff9f43);color:#5a1606;padding:10px 22px;border-radius:16px;border:4px solid #fff;opacity:0;pointer-events:none;transition:.22s cubic-bezier(.3,1.6,.5,1);white-space:nowrap;z-index:6;box-shadow:0 8px 0 #b9500b}
+.flash.on{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-6deg)}
+/* retro: corkboard */
+.cork{padding:clamp(12px,3vw,22px);background:linear-gradient(#0d6f8f,#0b4f73)}
+.track{position:relative;height:clamp(250px,42vh,350px);margin:0 auto;max-width:640px;border-radius:14px;border:12px solid #8a5a2b;box-shadow:inset 0 0 30px #0007,0 10px 0 #5a3816,0 16px 30px #0008;
+ background:radial-gradient(circle at 20% 30%,#0000001a 1.5px,transparent 2px) 0 0/14px 14px,radial-gradient(circle at 70% 60%,#ffffff22 1px,transparent 2px) 0 0/11px 11px,linear-gradient(135deg,#d6a46a,#c08850)}
+.note{position:absolute;left:50%;top:0;width:min(80%,310px);transform:translateX(-50%) rotate(-2deg);color:#2a1a0a;font:900 18px/1.25 Nunito,sans-serif;padding:20px 16px 18px;border-radius:3px 3px 22px 3px;box-shadow:0 10px 0 #0002,0 14px 18px #0005;text-align:center}
+.note::before{content:"";position:absolute;left:50%;top:-10px;width:70px;height:22px;transform:translateX(-50%) rotate(3deg);background:#ffffff99;box-shadow:0 1px 2px #0002}
+.floor{position:absolute;left:0;right:0;bottom:0;height:10px;background:repeating-linear-gradient(45deg,#ff5d73 0 12px,#ffd23f 12px 24px)}
+.bins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:640px;margin:16px auto 4px}
+.bin{position:relative;border:4px solid #ffffff66;border-radius:22px 22px 30px 30px;padding:10px 6px 12px;font:21px var(--disp);min-height:84px;box-shadow:0 7px 0 #0006,0 14px 20px #0006;display:flex;flex-direction:column;align-items:center;gap:2px}
+.bin svg{width:28px;height:28px}
+.bin small{font:800 11px Nunito,sans-serif;opacity:.85}
+.bin.keep{background:linear-gradient(#5ff5b0,#14b88a);color:#053a2c}.bin.imp{background:linear-gradient(#ffe066,#ffb31a);color:#4a2c00}.bin.junk{background:linear-gradient(#ff8a9b,#e8384f);color:#fff}
+.bin:active{transform:translateY(5px);box-shadow:0 2px 0 #0006}
+/* boss */
+.bossfight{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)}
+.bside{position:relative;padding:22px 18px;text-align:center;overflow:hidden}
+.bside::before{content:"";position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg,#ffffff12 0 10deg,transparent 10deg 20deg);animation:spin 30s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bside>*{position:relative}
+.bn{font:26px var(--disp);color:#fff;text-shadow:0 3px 0 #0006}
+.hp{height:22px;background:#0008;border:3px solid #fff;border-radius:12px;overflow:hidden;margin:8px auto 4px;max-width:280px;box-shadow:0 4px 0 #0005}
+.hp i{display:block;height:100%;width:100%;background:linear-gradient(#ff8a9b,#e8384f);transition:width .8s cubic-bezier(.3,1.4,.5,1);box-shadow:inset 0 4px 0 #fff5}
+.hpl{font:14px var(--disp);color:#fff;opacity:.85}
+.plat{position:relative;margin:6px auto 0;width:min(240px,75%)}
+.plat::after{content:"";display:block;height:26px;margin:-18px auto 0;width:86%;border-radius:50%;background:radial-gradient(#ffffff55,#ffffff00 70%);}
+.bsvg svg{width:100%;height:auto;filter:drop-shadow(0 14px 10px #0008)}
+.bsvg.hurt svg{animation:hurt .5s}
+@keyframes hurt{0%,100%{filter:drop-shadow(0 14px 10px #0008);transform:none}20%{filter:brightness(3);transform:translateX(-14px) rotate(-7deg)}50%{transform:translateX(12px) rotate(6deg)}}
+.bsvg.ko svg{animation:ko 1s forwards}
+@keyframes ko{to{transform:translateY(40px) rotate(100deg) scale(.6);opacity:.2;filter:grayscale(1)}}
+.bq{padding:22px;background:linear-gradient(160deg,#1f3f9a,#122a72)}
+.bq .q{font:26px/1.15 var(--disp);margin:12px 0 12px}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:linear-gradient(#ffffff,#e4ebff);color:#0b1a52;border:3px solid #fff;border-radius:18px;padding:12px 14px;font-weight:900;min-height:56px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 0 #8a9bd6,0 10px 16px #0005;transition:transform .1s}
+.opt kbd{font:16px var(--disp);background:linear-gradient(#7cc4ff,#2f74e8);color:#fff;border-radius:10px;width:32px;height:32px;display:grid;place-items:center;flex:none;box-shadow:0 3px 0 #1b4aa5}
+.opt:hover:not(:disabled){transform:translateY(-3px)}
+.opt.ok{background:linear-gradient(#b8ffe9,#5ff5b0);box-shadow:0 6px 0 #0b7d5c,0 0 26px #2de2c6}
+.opt.no{background:linear-gradient(#ffd0d6,#ff9aa8);box-shadow:0 6px 0 #9a1d33;opacity:.75}
+.fb{min-height:1.5em;font-weight:800;margin:12px 0 0}
+/* reward */
+.reward{text-align:center;overflow:hidden}
+.burst{position:absolute;left:50%;top:150px;width:720px;height:720px;margin:-360px 0 0 -360px;background:repeating-conic-gradient(#ffd23f2e 0 9deg,transparent 9deg 18deg);border-radius:50%;animation:spin 24s linear infinite;mask:radial-gradient(circle,#000 20%,transparent 65%);-webkit-mask:radial-gradient(circle,#000 20%,transparent 65%);pointer-events:none}
+.reward>*:not(.burst){position:relative}
+.ribbon{display:inline-block;position:relative;font:clamp(30px,6vw,46px) var(--disp);color:#fff;background:linear-gradient(#ff7a8a,#e8384f);padding:10px 34px;border-radius:12px;box-shadow:0 7px 0 #9a1d33;text-shadow:0 3px 0 #9a1d33;transform:rotate(-2deg)}
+.ribbon.gold{background:linear-gradient(#ffe066,#ff9f43);box-shadow:0 7px 0 #b9500b;text-shadow:0 3px 0 #b9500b}
+.ribbon.blue{background:linear-gradient(#7cc4ff,#2f74e8);box-shadow:0 7px 0 #1b4aa5;text-shadow:0 3px 0 #1b4aa5}
+.stars{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin:22px 0 14px}
+.stars svg{width:clamp(58px,11vw,86px);height:auto;opacity:.22;transform:scale(.4) rotate(-30deg);transition:.45s cubic-bezier(.3,1.7,.5,1);filter:drop-shadow(0 6px 0 #0005)}
+.stars svg:nth-child(2){width:clamp(72px,14vw,108px)}
+.stars svg.on{opacity:1;transform:none}
+.medal{display:inline-flex;align-items:center;gap:10px;background:#ffffff1c;border:2px solid #ffffff33;border-radius:99px;padding:6px 18px 6px 6px;font:20px var(--disp);margin-bottom:10px}
+.medal svg{width:42px;height:42px}
+.why{list-style:none;padding:0;margin:12px auto;max-width:580px;text-align:left;display:grid;gap:8px}
+.why li{display:flex;gap:10px;align-items:flex-start;font-weight:700;background:#ffffff10;border-radius:14px;padding:8px 12px}
+.why li svg{width:22px;height:22px;flex:none;margin-top:1px}
+.say{background:linear-gradient(135deg,#2de2c633,#4fa8ff26);border:3px solid #2de2c6aa;border-radius:20px;padding:14px 18px;font:23px/1.2 var(--disp);max-width:580px;margin:14px auto 0;text-align:left}
+.say small{display:block;font:800 12px Nunito,sans-serif;letter-spacing:1px;color:var(--mint);margin-bottom:6px}
+.fact{font-size:14px;font-weight:700;color:var(--mute);margin:12px 0 20px}
+.note2{font-size:14px;color:var(--mute);font-weight:600}
+/* end */
+.endg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.trophy{width:min(190px,50%);display:block;margin:14px auto 4px;filter:drop-shadow(0 14px 14px #0009);animation:bob 2s ease-in-out infinite}
+.endstars{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:8px 0}
+.endstars svg{width:28px;height:28px}.endstars svg.off{opacity:.2;filter:grayscale(1)}
+.rank{font:28px var(--disp);color:var(--sun);text-align:center;margin:4px 0}
+.sheet ol{padding-left:22px}.sheet li{margin:8px 0;font-weight:600}
+.toggles{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.tg{border:3px solid #fff;background:linear-gradient(#5ff5b0,#14b88a);color:#053a2c;border-radius:99px;padding:8px 16px;font:18px var(--disp);min-height:46px;box-shadow:0 4px 0 #0b7d5c}
+.tg[aria-pressed=false]{background:linear-gradient(#ff8a9b,#e8384f);color:#fff;box-shadow:0 4px 0 #9a1d33;text-decoration:line-through}
+.bar{margin:10px 0}.bar div{display:flex;justify-content:space-between;font-weight:800;font-size:15px}
+.bar .track2{height:18px;border-radius:10px;background:#0005;overflow:hidden;margin-top:4px;border:2px solid #ffffff22}
+.bar .track2 i{display:block;height:100%;transition:width .5s;border-radius:8px;box-shadow:inset 0 4px 0 #fff4}
+.verdict{font:24px var(--disp);margin:14px 0 6px}
+.oops{font-size:15px;font-weight:600;margin:6px 0;padding:8px 12px;border-radius:12px;background:#ff5d7322;border-left:5px solid var(--coral)}
+/* overlays */
+#ann{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:40}
+#ann span{font:clamp(70px,18vw,170px) var(--disp);background:linear-gradient(#fff6a8,#ffd23f 45%,#ff7a1a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 0 #a2330d) drop-shadow(0 12px 0 #5a1606) drop-shadow(0 20px 30px #000a);animation:ann .7s cubic-bezier(.3,1.7,.5,1)}
+@keyframes ann{from{transform:scale(2.6) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:39}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
+@media(max-width:780px){.chars{grid-template-columns:repeat(2,minmax(0,1fr))}.intro,.bossfight,.endg{grid-template-columns:minmax(0,1fr)}.opts4{grid-template-columns:repeat(2,minmax(0,1fr))}.plat{width:min(170px,50%)}}
+@media(max-width:480px){.hud{position:static;gap:6px}.hearts svg{width:17px;height:17px}.pill{padding:4px 9px 4px 5px}.pill svg{width:20px;height:20px}.icob{width:38px;height:38px}.hud .logo{width:100%;text-align:center}.cust svg.av{width:68px;height:68px}.pill{font-size:16px}.stagebg{padding-inline:34px}}
+</style>
+</head>
+<body>
+<header class="hud hide" id="hud">
+  <button class="logo" id="hLogo">Scrum Quest</button>
+  <div class="pill hearts" id="hHearts" aria-label="Hearts"></div>
+  <div class="pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffb31a"/><circle cx="12" cy="12" r="10" fill="none" stroke="#b9500b" stroke-width="2"/><circle cx="12" cy="12" r="6.5" fill="#ffd23f"/><path d="M10 8h4v8h-4z" fill="#ffb31a"/><path d="M7 7a7 7 0 0 1 6-3" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span id="hCoins">0</span></div>
+  <div class="pill"><svg viewBox="0 0 24 24"><path d="M12 2l3 7 7 .6-5.4 4.7 1.7 7.2L12 17.8 5.7 21.5l1.7-7.2L2 9.6 9 9z" fill="#ffd23f" stroke="#b9500b" stroke-width="1.5" stroke-linejoin="round"/></svg><span id="hStars">0</span>/12</div>
+  <button class="icob" id="hMute" aria-label="Toggle sound"></button>
+</header>
+
+<main class="stage">
+  <section class="screen on" id="s-title">
+    <div class="hero">
+      <svg class="scene" id="scene" viewBox="0 0 1000 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+      <h1 class="logo-big">Scrum<br>Quest</h1>
+      <p class="subl">Defeat the Chaos Monsters!</p>
+      <p class="tagline">Four monsters are wrecking the sprint. Only the Scrum ceremonies can stop them. Play it with your developer, manager, CEO or a 5-year-old.</p>
+      <div class="bossrow" id="bossrow"></div>
+      <button class="btn pulse" data-enter id="bStart">PRESS START <kbd>ENTER</kbd></button>
+    </div>
+  </section>
+
+  <section class="screen" id="s-select">
+    <div class="selh"><span class="tag">STEP 1</span><h2>Choose your player</h2><p>Who are you explaining Scrum to? The whole game speaks their language.</p></div>
+    <div class="chars" id="chars"></div>
+  </section>
+
+  <section class="screen" id="s-map">
+    <div class="mapwrap" id="map"></div>
+    <div class="nextbar"><p id="mapTip"></p><button class="btn" data-enter id="bNext"></button></div>
+  </section>
+
+  <section class="screen" id="s-intro"><div class="intro" id="intro"></div></section>
+  <section class="screen" id="s-play"><div class="arena" id="arena"></div></section>
+  <section class="screen" id="s-boss"><div class="arena bossfight" id="boss"></div></section>
+  <section class="screen" id="s-reward"><div class="panel reward" id="reward"></div></section>
+  <section class="screen" id="s-fail"><div class="panel reward" id="fail"></div></section>
+
+  <section class="screen" id="s-end">
+    <div class="endg">
+      <div class="panel reward">
+        <div class="burst"></div>
+        <span class="tag" id="endWho"></span>
+        <div id="trophy"></div>
+        <div class="ribbon gold">Release Day!</div>
+        <div class="endstars" id="endStars"></div>
+        <p class="rank" id="endRank"></p>
+        <p class="note2" id="endCoins"></p>
+        <div class="sheet" style="text-align:left">
+          <h3 style="font-size:26px;margin-top:10px">Your talking points</h3>
+          <ol id="sheet"></ol>
+          <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:10px">
+            <button class="btn green" id="bCopy">COPY</button>
+            <button class="btn blue" id="bAgain" data-enter>PLAY AGAIN</button>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3 style="font-size:30px">Chaos simulator</h3>
+        <p class="note2">Switch ceremonies off and watch the sprint fall apart.</p>
+        <div class="toggles" id="toggles"></div>
+        <div id="bars"></div>
+        <p class="verdict" id="verdict"></p>
+        <div id="oops"></div>
+      </div>
+    </div>
+    <p class="note2" style="margin-top:20px">Timeboxes follow the 2020 Scrum Guide maximums for a one-month sprint; shorter sprints usually need less time.</p>
+  </section>
+</main>
+<div id="ann"></div>
+<canvas id="fx"></canvas>
+
+<script>
+{
+/* ---------- content ---------- */
+const CER=[
+ {name:'Sprint Planning',short:'Planning',badge:'Planner',zone:'Planning Peak',fact:'Timebox: up to 8 hours for a one-month sprint. Output: a Sprint Goal and a Sprint Backlog.'},
+ {name:'Daily Scrum',short:'Daily',badge:'Huddle Hero',zone:'Daily Dojo',fact:'Timebox: 15 minutes, every working day, same time and place.'},
+ {name:'Sprint Review',short:'Review',badge:'Show-and-Tell Star',zone:'Review Arena',fact:'Timebox: up to 4 hours for a one-month sprint. A working session, not a slide show.'},
+ {name:'Sprint Retrospective',short:'Retro',badge:'Improver',zone:'Retro Lagoon',fact:'Timebox: up to 3 hours for a one-month sprint. Ends with improvements the team owns.'}
+];
+const BOSS=[
+ {n:'SCOPE CREEP',k:'GRABBY GREMLIN',t:'Just one more tiny feature…',tk:'Gimme ALL the toys!'},
+ {n:'SILENT BLOCKER',k:'SHY SHADOW',t:'I stay quiet until it is too late.',tk:'Shh… don\'t tell anyone you\'re stuck.'},
+ {n:'WRONG-THING GOLEM',k:'OOPS OGRE',t:'Build it all. Show no one!',tk:'Nobody needs to see it!'},
+ {n:'GROUNDHOG LOOP',k:'SAME-OOPS SNAIL',t:'Same mistakes, every sprint!',tk:'Let\'s do the same oops again!'}
+];
+const HOW=[
+ 'Move the Sprint box with your mouse, finger or ← → keys. Catch work that serves the Sprint Goal until the sprint is full. Dodge the red scope creep: it costs a heart. Gold stars give a heart back.',
+ 'A 15-second stand-up! Tap teammates who are blocked to help them. Don\'t tap the ramblers: they eat 2 seconds of your timebox. Keys 1–9 work too.',
+ 'Show your work and listen. Tap the increment that matches what the customer wants, or press 1–4. Watch out: feedback can change their mind mid-round!',
+ 'Sort each sticky note before it hits the floor: Keep doing, Improve, or Not helpful (blame and noise). Keys 1 2 3 or ← ↓ →.'
+];
+const HOWK=[
+ 'Move the bucket with your finger, mouse or arrow keys. Catch the castle parts! Stay away from the red silly things, they cost a heart. Gold stars give a heart back.',
+ 'Quick huddle! Tap friends who say they are stuck. Don\'t tap the chatterboxes, they waste time.',
+ 'Show Grandma your castle! Tap the shape that matches what she wants. Careful: she might change her mind!',
+ 'Put each sticky note in the right box: Keep doing, Make better, or Not nice (blaming). Be quick before it falls!'
+];
+const ITEMS={
+ pro:{goal:['Login','Search','Checkout','API','Tests','Payments','Profile','Signup'],creep:['Urgent tiny thing','Pet project','Gold plating','Surprise ask']},
+ kid:{goal:['Tower','Moat','Wall','Gate','Flag','Bridge','Window'],creep:['Sand pizza','Ice cream run','Random hole']}
+};
+const MOLES={
+ pro:{b:['PR stuck!','Need API','No test data','Env is down','Need design'],r:['My weekend…','Long status…','Fun fact…','Off-topic…']},
+ kid:{b:['Bucket broke!','Need help!','Shovel stuck!','Can\'t reach!'],r:['Look, a shell…','My cat…','Guess what…','La la la…']}
+};
+const NOTES={
+ pro:{keep:['Pairing on tricky bugs worked','The demo went great','Clear acceptance criteria helped','Small PRs merged fast','We hit the Sprint Goal'],
+      imp:['CI is flaky','PRs wait 3 days for review','Too many meetings','Priorities changed mid-sprint','Test data is missing'],
+      junk:['It\'s all Raj\'s fault','Nothing can ever change','Let\'s skip retros']},
+ kid:{keep:['Sharing shovels was fun','Taking turns worked','We finished the tower','Everyone helped'],
+      imp:['The sand was too dry','We forgot the buckets','Too much shouting','The moat kept breaking'],
+      junk:['It\'s Leo\'s fault!','Leo is a bad builder','Let\'s never play again']}
+};
+const P={
+kid:{label:'5-year-old',power:'Asks "why?"',blurb:'Sandcastles, huddles and show-and-tell',col:'#ffc23d',
+ names:['Plan Huddle','Morning Huddle','Show-and-Tell','Play-Better Talk'],zones:['Plan Hill','Huddle Hut','Show Stage','Better Pond'],
+ c:[
+ {story:'You and your friends want to build the biggest sandcastle ever before lunch. Before grabbing shovels, everyone sits in a circle and decides: today we build the tower and the moat.',
+  chaos:'Mia digs a moat, Leo builds his tower right on top of it, and Sam is making a sand pizza. Splash!',
+  q:'Why do friends talk first before building?',
+  o:[['So everyone builds the same castle',1,'Yes! Talking first means nobody builds the wrong thing.'],['Because talking is more fun than digging',0,'Talking is fun, but the real reason is so everyone builds the same castle.'],['So a grown-up can do it for them',0,'Nope, the friends build it themselves. They just agree on the plan first.']],
+  why:['Everyone knows what we are making today','We pick only what we can finish before lunch','Each friend knows their job'],
+  say:'Planning is when we decide together what to build, so nobody digs a hole under someone else\'s tower.'},
+ {story:'Every morning the team does a super-quick huddle, like a football team before the game: what did I do, what will I do next, is anything stuck?',
+  chaos:'Leo\'s bucket broke yesterday and he didn\'t tell anyone. He has been sitting quietly all morning.',
+  q:'What is the best thing about a quick morning huddle?',
+  o:[['Friends can help fast when someone is stuck',1,'Exactly! Leo gets a new bucket in two minutes.'],['It makes the day longer',0,'It is tiny, only a few minutes. It actually saves time.'],['Only the leader gets to talk',0,'Everyone gets a turn. That is the whole point.']],
+  why:['It takes only a few minutes, like brushing your teeth','If someone is stuck, friends help right away','Everyone stays on the same page'],
+  say:'The morning huddle is a tiny meeting where we check who needs help.'},
+ {story:'When the castle is done, you call the grown-ups to see it. They clap, and Grandma says, "Ooh, could it have a flag?"',
+  chaos:'You spend all week building a castle, and only then find out Grandma wanted a boat.',
+  q:'Why show your castle to other people?',
+  o:[['To hear what they like and what to add next',1,'Yes! Their ideas make the next castle even better.'],['To prove you were busy',0,'Being busy isn\'t the point. Hearing their ideas is.'],['So they can take it home',0,'They can\'t take a sandcastle home! We show it to get ideas.']],
+  why:['People who care get to see what we made','Their ideas make the next castle better','We spot mistakes early, not at the very end'],
+  say:'Show-and-tell means we show what we made and listen to ideas for next time.'},
+ {story:'After building, the friends sit down and talk about the game itself: What was fun? What was hard? What should we try tomorrow?',
+  chaos:'Every day the castle falls down because the sand is too dry, and every day nobody says "let\'s add water."',
+  q:'What is the "let\'s play better" talk about?',
+  o:[['Finding one thing to do better next time',1,'Right! Tomorrow: add water. Castle stays up.'],['Finding out whose fault it was',0,'No blaming here. We fix things together.'],['Deciding who is the best builder',0,'Everyone is on the same team. We get better together.']],
+  why:['We say what was fun so we keep doing it','We fix what was hard, kindly, with no blaming','Every game gets a little bit better'],
+  say:'After playing, we talk about how to play even better tomorrow. No blaming, just fixing.'}
+ ]},
+dev:{label:'Developer',power:'Deep focus',blurb:'Fewer interruptions, less rework',col:'#3cc2bd',
+ c:[
+ {story:'Monday, 10 a.m. Instead of tickets trickling in all sprint through Slack DMs, the team and the Product Owner sit together, pick a Sprint Goal and decide how to reach it.',
+  chaos:'You start a story, discover it depends on an API that doesn\'t exist, the PO adds "one tiny urgent thing" every day, and you context-switch 14 times.',
+  q:'What does Sprint Planning give developers most directly?',
+  o:[['A shared goal and a forecast the team chose, so scope is protected',1,'Correct. The team pulls the work it believes it can do, and the Sprint Goal guards it.'],['A list of tasks assigned by the manager',0,'In Scrum the Developers own the Sprint Backlog. Nobody assigns them tasks.'],['Hour-by-hour estimates for every task',0,'Planning is a forecast, not a timesheet. It is about the goal and the "how".']],
+  why:['You decide how much to take on, so goodbye impossible commitments','Dependencies and unknowns surface before you write code','The Sprint Goal is a shield against mid-sprint scope creep'],
+  say:'Planning trades one focused meeting for two weeks of fewer interruptions.'},
+ {story:'Fifteen minutes, same time, same place. Not a status report to the boss: a developer-to-developer sync on progress toward the Sprint Goal.',
+  chaos:'Your PR has waited three days for review, two devs fixed the same bug, and the blocker you posted in Slack is buried under 200 messages.',
+  q:'Who is the Daily Scrum really for?',
+  o:[['The Developers, to inspect progress and adapt the plan',1,'Yes. It is the team\'s own planning sync.'],['The manager, to track who is working',0,'If it feels like a status report, it is being run wrong.'],['The Scrum Master, to hand out tickets',0,'The Scrum Master helps it happen, but the Developers run it and pull their own work.']],
+  why:['Blockers surface in hours, not days','Fewer ad-hoc "got a sec?" calls through the day','Pairing and PR reviews get coordinated naturally'],
+  say:'The Daily Scrum is 15 minutes that saves an afternoon of random pings.'},
+ {story:'End of the sprint: you demo working software to stakeholders. Not slides, the real thing.',
+  chaos:'You polish a feature for three sprints, launch it, and learn on day one that users needed it to work offline. Rewrite.',
+  q:'Why demo working software instead of reporting status?',
+  o:[['Real feedback on real software prevents building the wrong thing',1,'Exactly. Wrong turns get caught after two weeks, not six months.'],['To get applause for effort',0,'Nice if it happens, but the goal is feedback that shapes what comes next.'],['So stakeholders can sign off on hours spent',0,'The Review inspects the product, not timesheets.']],
+  why:['Feedback arrives while the code is still fresh in your head','Less rework, because mistakes are caught early','Your work is seen by the people it is for'],
+  say:'The Review is our insurance against building something perfect that nobody wanted.'},
+ {story:'The team talks about how it works: the flaky CI, the long PR queue, the vague acceptance criteria. Then it picks one or two improvements for the next sprint.',
+  chaos:'The build has been flaky for four months. Everyone complains at lunch. Nobody owns fixing it.',
+  q:'What makes a retrospective useful?',
+  o:[['Leaving with one or two concrete improvements the team owns',1,'Right. Small, owned actions beat a long wish list.'],['Venting, then changing nothing',0,'Venting without action is why people think retros are useless.'],['Ranking who caused the most bugs',0,'Blame kills honesty. Retros look at the system, not at people.']],
+  why:['It is the official time to fix the annoying stuff: tooling, CI, process','A blameless space to raise problems safely','Small improvements compound sprint after sprint'],
+  say:'The retro is where we get permission and time to fix what slows us down.'}
+ ]},
+mgr:{label:'Manager',power:'Removes blockers',blurb:'Predictability, visibility, fewer surprises',col:'#ff6b4a',
+ c:[
+ {story:'Your team and the Product Owner agree a Sprint Goal in one session, with priorities, capacity and risks all on the table.',
+  chaos:'Three stakeholders each believe their feature is top priority, the team overcommits, and on day 9 you are explaining slipped dates.',
+  q:'What is a manager\'s biggest win from good Sprint Planning?',
+  o:[['A realistic forecast based on the team\'s actual capacity',1,'Yes. Forecasts you can trust beat promises that slip.'],['A chance to push more work into the sprint',0,'Overloading kills predictability. Let the team size the forecast and you gain trust in the numbers.'],['Detailed task assignments to track individuals',0,'Scrum teams self-organise. You track the goal, not people\'s task lists.']],
+  why:['Priorities are settled once, not renegotiated daily','Leave, holidays and support duty are factored in up front','Risks and dependencies are visible on day 1, not day 9'],
+  say:'Sprint Planning turns "when will it be done?" into a forecast you can actually trust.'},
+ {story:'A 15-minute team sync that you don\'t need to run. The team raises its own blockers, every single day.',
+  chaos:'A blocker waiting on another team sits silent for a week and surfaces at the weekly status meeting, too late to fix.',
+  q:'How should a manager use the Daily Scrum?',
+  o:[['Let the team run it, and help remove the blockers it surfaces',1,'Perfect. You become the escalation path, not the audience.'],['Run it as a daily status report to you',0,'That turns it into theatre. People report instead of planning.'],['Replace it with a weekly status email',0,'A week is far too long for a blocker to wait.']],
+  why:['Blockers reach you within a day, so you can escalate early','Fewer status meetings, because the board and the sync replace them','It builds a self-organising team that needs less micromanagement'],
+  say:'The Daily Scrum gives you early warning without you having to chase anyone.'},
+ {story:'Stakeholders, the Product Owner and the team look at the finished increment together and adjust the backlog based on what they learn.',
+  chaos:'Sales promised a client a feature the team deprioritised two months ago. Nobody found out until the client call.',
+  q:'Why does the Sprint Review matter to a manager?',
+  o:[['It aligns stakeholders on what is really done and what is next',1,'Yes. One shared truth, every sprint.'],['It is a performance evaluation of the team',0,'It inspects the product, not the people.'],['It only matters to the Product Owner',0,'Everyone with a stake in the product benefits, managers included.']],
+  why:['One shared view of progress, so no surprises between teams','Stakeholder expectations are reset every sprint','The backlog changes based on evidence, not the loudest voice'],
+  say:'The Review keeps every stakeholder looking at the same truth, every sprint.'},
+ {story:'The team inspects its own process and how people work together, then commits to improvements.',
+  chaos:'The same hand-off problem causes defects every sprint, morale quietly drops, and your best engineer resigns saying "nothing ever changes."',
+  q:'What should a manager do about retrospectives?',
+  o:[['Protect the time and back the team\'s actions',1,'Exactly. Ask what support they need, not what was said.'],['Attend every retro and note down the complaints',0,'Your presence can kill psychological safety. Let the team speak freely.'],['Cancel them when deadlines are tight',0,'Tight deadlines are exactly when retros pay off most.']],
+  why:['Continuous improvement without top-down initiatives','An early signal on morale and friction','Teams that fix their own problems scale better'],
+  say:'Retros are the cheapest retention and quality programme you will ever run.'}
+ ]},
+ceo:{label:'CEO',power:'Sees the big picture',blurb:'Return on investment, risk, speed to market',col:'#7fb2ff',
+ c:[
+ {story:'Every two weeks, strategy turns into a concrete Sprint Goal. Think of it as a small, deliberate investment decision.',
+  chaos:'Engineering spend drifts toward whoever asked loudest or last, not toward your strategy.',
+  q:'From a CEO\'s view, Sprint Planning is best described as…',
+  o:[['A short-cycle investment decision tied to strategy',1,'Yes. Every sprint is a small, reversible bet.'],['An engineering ritual with no business relevance',0,'It is where your strategy turns into what people actually build.'],['A way to lock in a 12-month feature roadmap',0,'Scrum keeps bets short so you can change course as the market moves.']],
+  why:['Every sprint\'s spend maps to a business priority','Small bets: you never risk more than one sprint on a wrong idea','Strategy changes reach the team within weeks, not quarters'],
+  say:'Sprint Planning is how strategy becomes spend, every two weeks.'},
+ {story:'A 15-minute daily sync for the people building the product. You will never attend it, but you benefit from it.',
+  chaos:'A two-day problem quietly grows into a two-week delay, and you hear about it at the board meeting.',
+  q:'What is the business value of a 15-minute daily sync?',
+  o:[['Small problems are caught before they become costly delays',1,'Right. The cost of delay stays small.'],['It proves employees are working',0,'It is not about surveillance. It is about catching risk early.'],['It produces daily reports for leadership',0,'It is for the team. Leadership gets better outcomes, not more reports.']],
+  why:['Delays are caught daily, so the cost of delay stays small','Teams self-correct without extra management layers','15 minutes against days of waste is a very high return on time'],
+  say:'The Daily Scrum is the cheapest risk-control process in the company.'},
+ {story:'Every sprint, working product is shown to stakeholders and sometimes real customers. A mini launch in a safe room.',
+  chaos:'An eight-month build is finally revealed to the market, and the market says no. Sunk cost.',
+  q:'Why should a CEO care about the Sprint Review?',
+  o:[['It validates value early, so money isn\'t sunk into the wrong product',1,'Exactly. Evidence before the budget is gone.'],['It is a progress report on hours worked',0,'Hours don\'t pay bills. Working product shown to real people does.'],['It is a marketing demo',0,'It is a working session that changes what gets built next.']],
+  why:['Real evidence of progress, not status slides','Pivot cheaply when the market shifts','Faster time to value: usable increments every sprint'],
+  say:'The Review tells us whether customers will pay for this before we have spent the whole budget.'},
+ {story:'The team inspects how it works and improves one thing every sprint. Compounding interest, applied to an organisation.',
+  chaos:'The organisation repeats the same expensive mistakes, and delivery speed stays flat or falls as the product grows more complex.',
+  q:'What does the retrospective give the business?',
+  o:[['Compounding efficiency gains, owned by the teams',1,'Yes. Improvement becomes a habit, not a project.'],['A forum to find someone to blame',0,'Blame drives problems underground, where they get more expensive.'],['Nothing. It is optional overhead',0,'Skipping it means paying for the same mistakes again and again.']],
+  why:['Continuous improvement without hiring consultants','Engaged teams stay, which protects your talent investment','Small gains each sprint add up over a year'],
+  say:'Retros are compounding interest on team performance.'}
+ ]}
+};
+const ORDER=['dev','mgr','ceo','kid'];
+
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+const rnd=a=>a[Math.random()*a.length|0];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const isKid=()=>S.p==='kid';
+const cname=i=>P[S.p]&&P[S.p].names?P[S.p].names[i]:CER[i].name;
+const zname=i=>P[S.p]&&P[S.p].zones?P[S.p].zones[i]:CER[i].zone;
+const bname=i=>isKid()?BOSS[i].k:BOSS[i].n;
+const LVC=[['#4fa8ff','#ff9f43'],['#ff5d73','#c47a3a'],['#d7263d','#ffd23f'],['#2de2c6','#0f8fa8']];
+const CARD={dev:['#5ff5dc','#1a9fd6'],mgr:['#ff9f6e','#ff3d6e'],ceo:['#7cc4ff','#3150d8'],kid:['#ffe066','#ff8a1a']};
+const STATS={dev:[['Focus',5],['Coffee',5],['Patience',3]],mgr:[['Planning',5],['Calm',4],['Meetings',3]],ceo:[['Vision',5],['Speed',4],['Detail',2]],kid:[['Curiosity',5],['Energy',5],['Patience',1]]};
+let S={p:null,hearts:5,coins:0,stars:[0,0,0,0],done:[],key:null,mute:false,res:null,lvl:0,on:[1,1,1,1]};
+let RUN=0,UID=0,shpN=0;
+
+/* sound */
+let AC;
+function tone(f,d,type='square',v=.05,when=0){if(S.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+const SFX={
+ coin:()=>{tone(988,.07);tone(1319,.14,'square',.05,.07)},
+ hit:()=>{tone(140,.25,'sawtooth',.07);tone(90,.3,'square',.05,.05)},
+ click:()=>tone(620,.05,'square',.04),
+ tick:()=>tone(1100,.05,'square',.04),
+ go:()=>tone(880,.35,'square',.06),
+ win:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.16,'square',.05,i*.09)),
+ lose:()=>[392,330,262,196].forEach((f,i)=>tone(f,.22,'triangle',.07,i*.14)),
+ heart:()=>[660,880,1320].forEach((f,i)=>tone(f,.1,'triangle',.06,i*.06)),
+ step:()=>tone(300+Math.random()*80,.04,'triangle',.03)
+};
+
+/* fx */
+const fx=$('fx'),fctx=fx.getContext('2d');let parts=[],fxOn=false;
+function confetti(n=140){const w=innerWidth,h=innerHeight,cols=['#ff5d73','#2de2c6','#ffd23f','#4fa8ff','#ff9f43','#fff'];for(let i=0;i<n;i++)parts.push({x:w/2+(Math.random()-.5)*w*.5,y:h*.45,vx:(Math.random()-.5)*15,vy:-Math.random()*15-4,r:Math.random()*7+5,c:rnd(cols),a:Math.random()*6,va:(Math.random()-.5)*.4,life:1,st:Math.random()<.3});if(!fxOn){fxOn=true;requestAnimationFrame(fxLoop)}}
+function fxLoop(){const d=devicePixelRatio||1;if(fx.width!==innerWidth*d||fx.height!==innerHeight*d){fx.width=innerWidth*d;fx.height=innerHeight*d}fctx.setTransform(d,0,0,d,0,0);fctx.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p.life>0&&p.y<innerHeight+40);for(const p of parts){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;p.life-=.006;fctx.save();fctx.translate(p.x,p.y);fctx.rotate(p.a);fctx.fillStyle=p.c;fctx.globalAlpha=Math.max(0,p.life);if(p.st){fctx.beginPath();for(let k=0;k<10;k++){const r=k%2?p.r*.45:p.r,an=k*Math.PI/5;fctx.lineTo(Math.cos(an)*r,Math.sin(an)*r)}fctx.fill()}else fctx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);fctx.restore()}if(parts.length)requestAnimationFrame(fxLoop);else{fxOn=false;fctx.clearRect(0,0,innerWidth,innerHeight)}}
+async function announce(txt,ms=800){$('ann').innerHTML=`<span>${txt}</span>`;await sleep(ms);$('ann').innerHTML=''}
+async function countdown(){for(const n of ['3','2','1']){SFX.tick();await announce(n,600)}SFX.go();await announce('GO!',500)}
+function pop(host,x,y,txt,col='#ffd23f'){const s=document.createElement('span');s.className='pop';s.style.left=x+'px';s.style.top=y+'px';s.style.color=col;s.textContent=txt;host.appendChild(s);setTimeout(()=>s.remove(),950)}
+function shake(){const a=$('arena');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake')}
+
+/* ---------- art ---------- */
+const HEART='<path d="M12 21s-8.5-5.3-8.5-11.3A4.7 4.7 0 0 1 12 6.9a4.7 4.7 0 0 1 8.5 2.8C20.5 15.7 12 21 12 21z" fill="#ff5d73" stroke="#9a1d33" stroke-width="1.5"/><ellipse cx="8.5" cy="9.5" rx="2" ry="1.3" fill="#fff" opacity=".7" transform="rotate(-30 8.5 9.5)"/>';
+const STARP='M12 2l3 7 7 .6-5.4 4.7 1.7 7.2L12 17.8 5.7 21.5l1.7-7.2L2 9.6 9 9z';
+const STAR=`<path d="${STARP}" fill="#ffd23f" stroke="#b9500b" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 5l1.8 4.6 4.6.5" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".8"/>`;
+const CHECK='<circle cx="12" cy="12" r="11" fill="#2de2c6"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#053a2c" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+const SPK_ON='<path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>';
+const SPK_OFF='<path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff" opacity=".6"/><path d="M16 9l5 6M21 9l-5 6" stroke="#ff5d73" stroke-width="2.4" stroke-linecap="round"/>';
+function avInner(k){
+ const c=P[k].col,skin='#f7c9a3',ink='#1b1340',kid=k==='kid',hy=kid?36:29,hr=kid?12:13.5;
+ const hair={dev:`<path d="M18 27c0-11 8-16 14-16s14 5 14 16c-3-6-8-8-14-8s-11 2-14 8z" fill="#2b1d5a"/>`,mgr:`<path d="M17 30c-1-13 7-18 15-18s16 5 15 18c-2-7-6-9-6-9s-4 4-17 4c-3 1-6 3-7 5z" fill="#8a4a1f"/><path d="M45 26c3 6 3 14 0 18" stroke="#8a4a1f" stroke-width="5" stroke-linecap="round"/>`,ceo:`<path d="M19 26c1-9 7-13 13-13s12 4 13 13c-4-4-9-5-13-5s-9 1-13 5z" fill="#cfd6e6"/>`,kid:`<path d="M20 34c0-10 6-14 12-14s12 4 12 14c-2-4-6-6-12-6s-10 2-12 6z" fill="#e0861f"/><circle cx="19" cy="30" r="5" fill="#e0861f"/><circle cx="45" cy="30" r="5" fill="#e0861f"/>`}[k];
+ const ex={
+  dev:`<path d="M16 30a16 16 0 0 1 32 0" fill="none" stroke="${ink}" stroke-width="4"/><rect x="13" y="26" width="7" height="11" rx="3.5" fill="#ff5d73"/><rect x="44" y="26" width="7" height="11" rx="3.5" fill="#ff5d73"/><rect x="18" y="49" width="28" height="15" rx="3" fill="#e9eefc"/><rect x="18" y="49" width="28" height="3" fill="#c4d3ff"/><circle cx="32" cy="57" r="2.5" fill="#2de2c6"/>`,
+  mgr:`<rect x="38" y="45" width="17" height="19" rx="3" fill="#fff" stroke="${ink}" stroke-width="2"/><rect x="42" y="43" width="9" height="4" rx="2" fill="#ffd23f"/><path d="M41 51h11M41 55h11M41 59h7" stroke="#4fa8ff" stroke-width="2" stroke-linecap="round"/>`,
+  ceo:`<path d="M32 44l-4.5 4 4.5 15 4.5-15z" fill="#ff5d73"/><path d="M26 44l6 5 6-5" fill="#fff"/><path d="M21 13l4.5 5.5 6.5-8 6.5 8L43 13v6.5H21z" fill="#ffd23f" stroke="#b9500b" stroke-width="1.2"/>`,
+  kid:`<line x1="52" y1="12" x2="46" y2="49" stroke="#fff" stroke-width="1.5"/><ellipse cx="53" cy="12" rx="8" ry="10" fill="#ff5d73"/><ellipse cx="50" cy="8" rx="2.5" ry="3.5" fill="#fff" opacity=".6"/>`
+ }[k];
+ return `<path d="M10 64c0-13 10-22 22-22s22 9 22 22z" fill="${c}"/><path d="M14 58c3-8 9-12 18-12" stroke="#fff" stroke-width="2.5" opacity=".35" fill="none" stroke-linecap="round"/><circle cx="32" cy="${hy}" r="${hr}" fill="${skin}"/>${hair}${ex}
+  <ellipse cx="27" cy="${hy+1}" rx="1.9" ry="2.3" fill="${ink}"/><ellipse cx="37" cy="${hy+1}" rx="1.9" ry="2.3" fill="${ink}"/><circle cx="27.6" cy="${hy}" r=".7" fill="#fff"/><circle cx="37.6" cy="${hy}" r=".7" fill="#fff"/>
+  <circle cx="23.5" cy="${hy+5}" r="2.3" fill="#ff8a9b" opacity=".6"/><circle cx="40.5" cy="${hy+5}" r="2.3" fill="#ff8a9b" opacity=".6"/><path d="M28.5 ${hy+5.5}q3.5 3 7 0" stroke="${ink}" stroke-width="1.7" fill="none" stroke-linecap="round"/>`;
+}
+const avatar=(k,cls='')=>{const u='a'+(UID++);return `<svg class="${cls}" viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="${u}g" cx="50%" cy="35%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c4d3ff"/></radialGradient></defs><circle cx="32" cy="32" r="31" fill="url(#${u}g)" stroke="#fff" stroke-width="2"/><clipPath id="${u}c"><circle cx="32" cy="32" r="30"/></clipPath><g clip-path="url(#${u}c)">${avInner(k)}</g></svg>`};
+function bossSvg(i){
+ const eyes=(y,c='#fff')=>`<ellipse cx="74" cy="${y}" rx="12" ry="13" fill="${c}"/><ellipse cx="106" cy="${y}" rx="12" ry="13" fill="${c}"/><circle cx="77" cy="${y+3}" r="6" fill="#1a0f22"/><circle cx="103" cy="${y+3}" r="6" fill="#1a0f22"/><circle cx="79" cy="${y}" r="2" fill="#fff"/><circle cx="105" cy="${y}" r="2" fill="#fff"/><path d="M60 ${y-17}l24 9M120 ${y-17}l-24 9" stroke="#1a0f22" stroke-width="6" stroke-linecap="round"/>`;
+ const sh='<ellipse cx="90" cy="170" rx="60" ry="9" fill="#000" opacity=".35"/>';
+ const b=[
+  `<defs><radialGradient id="bg0" cx="40%" cy="30%"><stop offset="0" stop-color="#ffa3b0"/><stop offset=".6" stop-color="#ff5d73"/><stop offset="1" stop-color="#c81d3a"/></radialGradient></defs>${sh}${[30,60,120,150].map((x,j)=>`<path d="M90 112Q${x} ${j%2?150:80} ${x+(j<2?-14:14)} ${j%2?122:58}" stroke="#c81d3a" stroke-width="14" fill="none" stroke-linecap="round"/><circle cx="${x+(j<2?-14:14)}" cy="${j%2?122:58}" r="9" fill="#ff8a9b"/>`).join('')}<path d="M40 122c0-52 22-82 50-82s50 30 50 82c0 26-22 44-50 44s-50-18-50-44z" fill="url(#bg0)"/><path d="M58 68c8-16 20-22 32-22" stroke="#fff" stroke-width="7" opacity=".55" fill="none" stroke-linecap="round"/>${eyes(98)}<path d="M68 132q22 16 44 0" stroke="#1a0f22" stroke-width="6" fill="#5a0b1a" stroke-linecap="round"/><path d="M76 134l4 8 4-6 4 7 4-7 4 6 4-8" fill="#fff"/>`,
+  `<defs><linearGradient id="bg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a7bb8"/><stop offset="1" stop-color="#4a3a78"/></linearGradient></defs>${sh}<rect x="38" y="44" width="104" height="122" rx="14" fill="url(#bg1)"/>${[0,1,2,3].map(r=>[0,1,2].map(c=>`<rect x="${42+c*34+(r%2?-17:0)}" y="${48+r*29}" width="30" height="25" rx="4" fill="#9d8fcb" opacity=".55"/>`).join('')).join('')}<rect x="38" y="44" width="104" height="122" rx="14" fill="none" stroke="#2b1d5a" stroke-width="5"/>${eyes(92,'#ffd23f')}<rect x="70" y="126" width="40" height="8" rx="4" fill="#1a0f22"/><g fill="#c4d3ff"><circle cx="128" cy="30" r="5"/><circle cx="142" cy="22" r="4"/><circle cx="154" cy="16" r="3"/></g>`,
+  `<defs><linearGradient id="bg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7affe6"/><stop offset="1" stop-color="#0f9c8c"/></linearGradient></defs>${sh}<rect x="44" y="62" width="92" height="104" rx="16" fill="url(#bg2)"/><rect x="58" y="28" width="64" height="46" rx="12" fill="url(#bg2)"/><path d="M90 28V14" stroke="#0f9c8c" stroke-width="4"/><circle cx="90" cy="12" r="6" fill="#ff5d73"/><rect x="20" y="80" width="28" height="62" rx="12" fill="#14b8a0"/><rect x="132" y="80" width="28" height="62" rx="12" fill="#14b8a0"/><rect x="58" y="92" width="64" height="40" rx="8" fill="#063a35"/><path d="M62 112h16l6-12 8 24 6-12h18" stroke="#5ff5b0" stroke-width="4" fill="none" stroke-linejoin="round"/><circle cx="76" cy="50" r="9" fill="#fff"/><circle cx="104" cy="50" r="9" fill="#fff"/><circle cx="78" cy="52" r="4.5" fill="#1a0f22"/><circle cx="102" cy="52" r="4.5" fill="#1a0f22"/><path d="M78 66h24" stroke="#063a35" stroke-width="4" stroke-linecap="round"/><text x="70" y="158" font-family="Lilita One,sans-serif" font-size="22" fill="#ffd23f">?!</text>`,
+  `<defs><radialGradient id="bg3" cx="40%" cy="35%"><stop offset="0" stop-color="#fff1a8"/><stop offset=".6" stop-color="#ffd23f"/><stop offset="1" stop-color="#e09a00"/></radialGradient></defs>${sh}<path d="M28 162h114c10 0 14-8 10-16H36c-8 0-14 6-8 16z" fill="#7ad0c4"/><circle cx="98" cy="104" r="50" fill="url(#bg3)"/><path d="M98 104m-8 0a8 8 0 1 1 16 0a18 18 0 1 1 -36 0a28 28 0 1 1 56 0a38 38 0 1 1 -76 0" stroke="#c98a00" stroke-width="6" fill="none"/><path d="M40 148c-8-18-6-42 4-56" stroke="#7ad0c4" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M38 96l-8-28M48 92l2-28" stroke="#7ad0c4" stroke-width="4" stroke-linecap="round"/><circle cx="30" cy="66" r="9" fill="#fff"/><circle cx="50" cy="62" r="9" fill="#fff"/><circle cx="31" cy="68" r="4.5" fill="#1a0f22"/><circle cx="51" cy="64" r="4.5" fill="#1a0f22"/><path d="M36 118q8 6 16 0" stroke="#1a0f22" stroke-width="3" fill="none" stroke-linecap="round"/>`
+ ][i];
+ const u='b'+(UID++)+'_';
+ return `<svg viewBox="0 0 180 180" aria-hidden="true">${b.replace(/\bbg(\d)/g,u+'$1')}</svg>`;
+}
+function teammate(type){
+ const skins=['#f7c9a3','#e0a57a','#b07650','#ffdcbf'],hairs=['#2b1d5a','#8a4a1f','#e0861f','#1b1340','#c81d3a'],shirts=['#4fa8ff','#2de2c6','#ff9f43','#ff5d73','#ffd23f'];
+ const sk=rnd(skins),hr=rnd(hairs),sh=rnd(shirts),b=type==='b';
+ return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 100c0-22 16-36 36-36s36 14 36 36z" fill="${sh}"/><circle cx="50" cy="46" r="26" fill="${sk}"/><path d="M24 44c0-18 12-26 26-26s26 8 26 26c-6-9-14-12-26-12s-20 3-26 12z" fill="${hr}"/>
+  <ellipse cx="41" cy="48" rx="3.4" ry="4" fill="#1b1340"/><ellipse cx="59" cy="48" rx="3.4" ry="4" fill="#1b1340"/><circle cx="42" cy="46.5" r="1.2" fill="#fff"/><circle cx="60" cy="46.5" r="1.2" fill="#fff"/>
+  <circle cx="35" cy="56" r="4" fill="#ff8a9b" opacity=".55"/><circle cx="65" cy="56" r="4" fill="#ff8a9b" opacity=".55"/>
+  ${b?`<path d="M43 62q7-6 14 0" stroke="#1b1340" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M73 30c4 5 4 9 0 11c-4-2-4-6 0-11z" fill="#7cc4ff"/><path d="M34 40l10 3M66 40l-10 3" stroke="#1b1340" stroke-width="2.5" stroke-linecap="round"/>`:`<ellipse cx="50" cy="62" rx="6" ry="5" fill="#5a0b1a"/><path d="M36 40q5-3 10 0M54 40q5-3 10 0" stroke="#1b1340" stroke-width="2.5" fill="none" stroke-linecap="round"/>`}</svg>`;
+}
+const SHAPES=['circle','square','triangle','star'],SCOL=[['#ff8a9b','#e8384f'],['#7affe6','#14b8a0'],['#ffe066','#ffb31a'],['#9fd0ff','#2f74e8']];
+
+function shp(s,c){const id='g'+(shpN++);const g={circle:`<circle cx="50" cy="50" r="34" fill="url(#${id})"/>`,square:`<rect x="18" y="18" width="64" height="64" rx="12" fill="url(#${id})"/>`,triangle:`<path d="M50 12l39 70H11z" fill="url(#${id})" stroke-linejoin="round"/>`,star:`<path d="M50 8l11 25 27 2-21 18 7 27-24-15-24 15 7-27-21-18 27-2z" fill="url(#${id})"/>`}[s];
+ return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs><ellipse cx="50" cy="93" rx="30" ry="5" fill="#0003"/>${g}<ellipse cx="38" cy="32" rx="9" ry="5" fill="#fff" opacity=".5" transform="rotate(-25 38 32)"/></svg>`}
+const ICON={
+ keep:'<path d="M12 21s-8.5-5.3-8.5-11.3A4.7 4.7 0 0 1 12 6.9a4.7 4.7 0 0 1 8.5 2.8C20.5 15.7 12 21 12 21z" fill="currentColor"/>',
+ imp:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3.6 17.2a1.8 1.8 0 0 0 2.6 2.6l5.7-5.7a4 4 0 0 0 5.2-5.4l-2.5 2.5-2.4-.6-.6-2.4z" fill="currentColor"/>',
+ junk:'<path d="M5 7h14l-1.2 13a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8zM9 4h6l1 2H8z" fill="currentColor"/><path d="M10 10v8M14 10v8" stroke="#e8384f" stroke-width="1.6"/>',
+ warn:'<path d="M12 3l10 18H2z" fill="#ffd23f" stroke="#b9500b" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 9v6" stroke="#5a1606" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="18" r="1.4" fill="#5a1606"/>'
+};
+
+/* title scene */
+function scene(){
+ const stars=Array.from({length:40},(_,i)=>`<circle cx="${(i*97)%1000}" cy="${(i*53)%300}" r="${i%3?1.2:2}" fill="#fff" opacity="${.4+((i*7)%6)/10}"/>`).join('');
+ const cloud=(x,y,s,d)=>`<g class="drift" style="animation-duration:${d}s;animation-delay:-${d*x/1000}s"><g transform="translate(0 ${y}) scale(${s})" opacity=".9"><ellipse cx="0" cy="0" rx="60" ry="18" fill="#fff"/><ellipse cx="-20" cy="-14" rx="28" ry="20" fill="#fff"/><ellipse cx="18" cy="-18" rx="32" ry="24" fill="#fff"/><ellipse cx="0" cy="6" rx="58" ry="8" fill="#c4d3ff"/></g></g>`;
+ $('scene').innerHTML=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1a52"/><stop offset=".45" stop-color="#2f5bd6"/><stop offset=".72" stop-color="#ff8a6e"/><stop offset=".85" stop-color="#ffc56b"/></linearGradient>
+  <radialGradient id="sunG"><stop offset="0" stop-color="#fff6c2"/><stop offset=".4" stop-color="#ffd23f"/><stop offset="1" stop-color="#ffd23f" stop-opacity="0"/></radialGradient>
+  <linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d4bb8"/><stop offset="1" stop-color="#2b2a7a"/></linearGradient>
+  <linearGradient id="m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f5bb0"/><stop offset="1" stop-color="#18306f"/></linearGradient>
+  <linearGradient id="m3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fbf7f"/><stop offset="1" stop-color="#11604a"/></linearGradient></defs>
+  <rect width="1000" height="720" fill="url(#sky)"/>${stars}
+  <circle cx="500" cy="470" r="230" fill="url(#sunG)" opacity=".85"/><circle cx="500" cy="470" r="96" fill="#ffe27a"/>
+  ${cloud(150,140,1,70)}${cloud(700,90,.8,90)}${cloud(420,230,.6,60)}${cloud(900,260,.7,80)}
+  <path d="M0 520L90 420L170 480L270 360L360 470L450 400L540 480L640 350L740 450L830 380L920 460L1000 410V720H0z" fill="url(#m1)"/>
+  <path d="M270 360l-26 30 14-4 12 12 12-14 14 4z M640 350l-28 32 14-4 14 12 12-14 16 4z" fill="#fff" opacity=".85"/>
+  <path d="M0 580Q120 500 240 560T480 550T720 540T1000 520V720H0z" fill="url(#m2)"/>
+  <path d="M0 640Q160 580 330 630T660 620T1000 600V720H0z" fill="url(#m3)"/>
+  ${[[80,640],[160,628],[860,612],[930,622],[760,630]].map(([x,y])=>`<path d="M${x} ${y-48}l18 34h-36z M${x} ${y-34}l22 38h-44z" fill="#0e5a3e"/><rect x="${x-3}" y="${y+4}" width="6" height="8" fill="#5a3816"/>`).join('')}`;
+}
+
+/* ---------- HUD & screens ---------- */
+function hud(){
+ $('hHearts').innerHTML=[0,1,2,3,4].map(i=>`<svg viewBox="0 0 24 24" class="${i<S.hearts?'':'off'}">${HEART}</svg>`).join('');
+ $('hCoins').textContent=S.coins;$('hStars').textContent=S.stars.reduce((a,b)=>a+b,0);
+ $('hMute').innerHTML=`<svg viewBox="0 0 24 24">${S.mute?SPK_OFF:SPK_ON}</svg>`;
+}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));$('hud').classList.toggle('hide',id==='title'||id==='select');scrollTo({top:0});hud()}
+function loseHeart(){S.hearts=Math.max(0,S.hearts-1);SFX.hit();hud()}
+
+scene();
+$('bossrow').innerHTML=BOSS.map((b,i)=>`<figure>${bossSvg(i)}<figcaption>${b.n}</figcaption></figure>`).join('');
+$('bStart').onclick=()=>{SFX.go();show('select')};
+function renderChars(){$('chars').innerHTML=ORDER.map(k=>`<button class="char" data-k="${k}" style="background:linear-gradient(165deg,${CARD[k][0]},${CARD[k][1]})"><div class="ped">${avatar(k)}</div><b>${P[k].label}</b><span class="pw">${P[k].power}</span>
+  <div class="stats">${STATS[k].map(([n,v])=>`<div><span>${n}</span><i>${[1,2,3,4,5].map(j=>`<u class="${j<=v?'f':''}"></u>`).join('')}</i></div>`).join('')}</div></button>`).join('');
+ $('chars').querySelectorAll('.char').forEach(b=>{b.onclick=()=>{SFX.coin();newGame(b.dataset.k)};b.onmouseenter=()=>SFX.click()})}
+renderChars();
+function newGame(k){S={...S,p:k,hearts:5,coins:0,stars:[0,0,0,0],done:[],res:null,lvl:0,on:[1,1,1,1]};renderMap();show('map')}
+
+/* ---------- map ---------- */
+const NODES=[[110,470],[270,330],[500,450],[690,250],[870,390],[880,178]];
+const SEGS=['M110 470Q170 360 270 330','M270 330Q400 330 500 450','M500 450Q650 460 690 250','M690 250Q810 220 870 390','M870 390Q990 300 880 178'];
+const ISL=[[120,480,120,74],[300,320,140,84],[530,450,140,82],[670,240,150,84],[890,410,130,80],[880,190,120,76]];
+function landmark(i,x,y){
+ if(i===0)return `<path d="M${x+30} ${y}l34-58 34 58z" fill="#ff9f43"/><path d="M${x+64} ${y-58}l12 58h-24z" fill="#b9500b"/><path d="M${x+64} ${y-58}l34 58" stroke="#fff" stroke-width="2" opacity=".5"/><g transform="translate(${x-8} ${y-8})"><path d="M0 8l12-6 12 6" stroke="#5a3816" stroke-width="5" stroke-linecap="round"/><path d="M12 -2c-8-8 0-14 0-22c8 8 10 14 0 22z" fill="#ffd23f"/><path d="M12 0c-4-4 0-8 0-12c4 4 5 8 0 12z" fill="#ff5d73"/></g>`;
+ if(i===1)return `<path d="M${x+20} ${y}l58-104 58 104z" fill="url(#mtn)"/><path d="M${x+58} ${y-68}l20-36 20 36-8 6-6-8-6 8-6-8-6 8z" fill="#fff"/><path d="M${x-10} ${y}l40-62 40 62z" fill="url(#mtn2)"/><path d="M${x+78} ${y-104}v-34" stroke="#5a3816" stroke-width="4"/><path d="M${x+78} ${y-138}l30 8-30 8z" fill="#ff5d73"/>`;
+ if(i===2)return `<rect x="${x+24}" y="${y-48}" width="80" height="48" fill="#ffe9c2" stroke="#7a3e1b" stroke-width="3"/><path d="M${x+40} ${y-48}v48M${x+64} ${y-48}v48M${x+88} ${y-48}v48M${x+24} ${y-24}h80" stroke="#7a3e1b" stroke-width="2"/><path d="M${x+6} ${y-46}Q${x+64} ${y-62} ${x+122} ${y-46}L${x+104} ${y-74}H${x+24}z" fill="#e8384f"/><rect x="${x+38}" y="${y-92}" width="52" height="20" fill="#ffe9c2" stroke="#7a3e1b" stroke-width="3"/><path d="M${x+20} ${y-90}Q${x+64} ${y-104} ${x+108} ${y-90}L${x+90} ${y-114}H${x+38}z" fill="#c81d3a"/>`;
+ if(i===3)return `<path d="M${x+18} ${y}h104v-16h-104z" fill="#a4652e"/><path d="M${x+22} ${y-16}v-64a48 30 0 0 1 96 0v64" fill="#3b1240" stroke="#ffd23f" stroke-width="5"/><path d="M${x+24} ${y-80}q12 30 6 64h-8zM${x+116} ${y-80}q-12 30 -6 64h8z" fill="#d7263d"/><path d="M${x+70} ${y-110}l-30 94h60z" fill="#fff3a0" opacity=".35"/><circle cx="${x+70}" cy="${y-40}" r="10" fill="#ffd23f"/><path d="M${x+70} ${y-30}v12" stroke="#ffd23f" stroke-width="4"/>`;
+ if(i===4)return `<ellipse cx="${x+60}" cy="${y-10}" rx="58" ry="22" fill="#2fd3e8"/><ellipse cx="${x+60}" cy="${y-12}" rx="40" ry="12" fill="#8af0ff" opacity=".6"/><ellipse cx="${x+40}" cy="${y-8}" rx="10" ry="4" fill="#3fae55"/><path d="M${x+20} ${y-10}q6-50 -6-90" stroke="#8a5a2b" stroke-width="8" fill="none" stroke-linecap="round"/><g fill="#2f9a4f"><path d="M${x+14} ${y-100}q30-10 44 14q-26-6 -44 -14z"/><path d="M${x+14} ${y-100}q-30-6 -40 18q24-10 40 -18z"/><path d="M${x+14} ${y-100}q10-24 34-24q-20 8 -34 24z"/><path d="M${x+14} ${y-100}q-12-22 -36-18q20 6 36 18z"/></g>`;
+ return '';
+}
+function castle(x,y){return `<g><rect x="${x-56}" y="${y-74}" width="112" height="74" fill="url(#wall)"/>${[-56,-28,0,28].map(o=>`<rect x="${x+o}" y="${y-86}" width="20" height="14" fill="url(#wall)"/>`).join('')}<rect x="${x-82}" y="${y-104}" width="34" height="104" fill="url(#wall)"/><rect x="${x+48}" y="${y-104}" width="34" height="104" fill="url(#wall)"/><path d="M${x-88} ${y-104}l23-40 23 40z M${x+42} ${y-104}l23-40 23 40z" fill="#e8384f"/><path d="M${x-65} ${y-144}v-18M${x+65} ${y-144}v-18" stroke="#5a3816" stroke-width="3"/><path d="M${x-65} ${y-162}l18 6-18 6zM${x+65} ${y-162}l18 6-18 6z" fill="#ffd23f"/><path d="M${x-16} ${y}v-26a16 16 0 0 1 32 0v26z" fill="#2b1d5a"/><rect x="${x-72}" y="${y-80}" width="12" height="16" rx="6" fill="#2b1d5a"/><rect x="${x+60}" y="${y-80}" width="12" height="16" rx="6" fill="#2b1d5a"/></g>`}
+function renderMap(){
+ const nxt=S.done.length+1,cur=S.done.length;
+ const land=ISL.map(([x,y,rx,ry])=>`<ellipse cx="${x}" cy="${y+16}" rx="${rx+16}" ry="${ry+12}" fill="#5fe0f0" opacity=".35"/><ellipse cx="${x}" cy="${y+14}" rx="${rx}" ry="${ry}" fill="url(#sand)"/><ellipse cx="${x}" cy="${y+2}" rx="${rx-14}" ry="${ry-14}" fill="url(#grass)"/><ellipse cx="${x-rx*.3}" cy="${y-ry*.35}" rx="${rx*.35}" ry="${ry*.18}" fill="#fff" opacity=".18"/>`).join('');
+ const trees=[[170,505],[60,455],[340,370],[205,345],[440,485],[600,470],[620,250],[790,280],[940,420],[820,170],[960,160]].map(([x,y],j)=>j%2?`<rect x="${x-3}" y="${y-6}" width="6" height="12" fill="#7a4a1f"/><circle cx="${x}" cy="${y-16}" r="14" fill="#2f9a4f"/><circle cx="${x-4}" cy="${y-20}" r="6" fill="#5fd07a"/>`:`<path d="M${x} ${y-40}l16 26h-32z M${x} ${y-28}l20 30h-40z" fill="#1f7d45"/><rect x="${x-3}" y="${y+2}" width="6" height="8" fill="#7a4a1f"/>`).join('');
+ const waves=Array.from({length:18},(_,i)=>{const x=(i*157)%980+10,y=(i*89)%580+10;return `<path class="wv" style="animation-delay:-${i*.4}s" d="M${x} ${y}q8-6 16 0t16 0" stroke="#ffffff66" stroke-width="3" fill="none" stroke-linecap="round"/>`}).join('');
+ const clouds=[[120,80,70],[520,60,90],[760,560,80]].map(([x,y,d])=>`<g class="drift" style="animation-duration:${d}s;animation-delay:-${d*x/1000}s"><g transform="translate(0 ${y})" opacity=".8"><ellipse cx="0" cy="0" rx="50" ry="15" fill="#fff"/><ellipse cx="18" cy="-12" rx="26" ry="16" fill="#fff"/></g></g>`).join('');
+ const boat=`<g transform="translate(400 200)"><g class="wv"><path d="M-26 0h52l-10 14h-32z" fill="#ff9f43"/><path d="M0 0v-40" stroke="#5a3816" stroke-width="3"/><path d="M2 -38l24 30H2z" fill="#fff"/></g></g>`;
+ const paths=SEGS.map((d,i)=>`<path d="${d}" stroke="#7a4a1f" stroke-width="20" fill="none" stroke-linecap="round" opacity=".5" transform="translate(0 4)"/><path id="seg${i}" d="${d}" stroke="${i<cur?'#ffd23f':'#ffe9c2'}" stroke-width="13" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${i<cur?'#ff9f43':'#c88a4c'}" stroke-width="3" fill="none" stroke-dasharray="6 12" stroke-linecap="round"/>`).join('');
+ const marks=NODES.slice(0,5).map(([x,y],i)=>landmark(i,i===3?x-160:x,y-26)).join('');
+ const nodes=NODES.map(([x,y],i)=>{
+  if(i===0)return `<text x="${x}" y="${y+50}" text-anchor="middle" class="maplbl">Start</text>`;
+  if(i===5){const n=nxt===5;return `<g class="node ${n?'next':''}" data-n="5" ${n?'tabindex="0" role="button" aria-label="Release Day castle"':''}>${n?`<circle class="ring" cx="${x}" cy="${y-40}" r="62" fill="none" stroke="#ffd23f" stroke-width="7"/>`:''}<g transform="translate(${x} ${y}) scale(.82) translate(${-x} ${-y})">${castle(x,y)}</g><text x="${x}" y="${y+40}" text-anchor="middle" class="maplbl">Release Day</text></g>`}
+  const L=i-1,done=S.done.includes(L),n=i===nxt,lock=!done&&!n;
+  const g=done?'url(#nDone)':n?'url(#nNext)':'url(#nLock)';
+  const st=done?[0,1,2].map(j=>`<path d="${STARP}" transform="translate(${x-34+j*22} ${y-62}) scale(.95)" fill="${j<S.stars[L]?'#ffd23f':'#0b1a52'}" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>`).join(''):'';
+  return `<g class="node ${n?'next':''}" data-n="${i}" ${n?`tabindex="0" role="button" aria-label="Play level ${i}"`:''}>
+   ${n?`<circle class="ring" cx="${x}" cy="${y}" r="36" fill="none" stroke="#ffd23f" stroke-width="7"/>`:''}
+   <circle cx="${x}" cy="${y+7}" r="34" fill="#0b1a52" opacity=".6"/><circle cx="${x}" cy="${y}" r="34" fill="${g}" stroke="#fff" stroke-width="5"/><ellipse cx="${x-8}" cy="${y-14}" rx="16" ry="8" fill="#fff" opacity=".35"/>
+   ${lock?`<rect x="${x-12}" y="${y-4}" width="24" height="18" rx="4" fill="#fff"/><path d="M${x-7} ${y-4}v-6a7 7 0 0 1 14 0v6" stroke="#fff" stroke-width="4" fill="none"/>`:done?`<path d="M${x-12} ${y+1}l8 8 16-17" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`:`<text x="${x}" y="${y+12}" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="34" fill="#fff" stroke="#b9500b" stroke-width="2" paint-order="stroke">${i}</text>`}
+   ${st}<text x="${x}" y="${y+66}" text-anchor="middle" class="maplbl">${zname(L)}</text></g>`;
+ }).join('');
+ const [hx,hy]=NODES[cur];
+ $('map').innerHTML=`<svg viewBox="0 0 1000 600" role="img" aria-label="World map"><defs>
+  <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fc6e8"/><stop offset="1" stop-color="#1268b8"/></linearGradient>
+  <radialGradient id="sand" cx="50%" cy="40%"><stop offset="0" stop-color="#fff1c2"/><stop offset="1" stop-color="#e9b866"/></radialGradient>
+  <radialGradient id="grass" cx="45%" cy="35%"><stop offset="0" stop-color="#9cf07a"/><stop offset="1" stop-color="#36a352"/></radialGradient>
+  <linearGradient id="mtn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9aa8d8"/><stop offset="1" stop-color="#4a5aa0"/></linearGradient>
+  <linearGradient id="mtn2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a8ad0"/><stop offset="1" stop-color="#3a4a90"/></linearGradient>
+  <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c4d3ff"/></linearGradient>
+  <linearGradient id="nNext" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc04d"/><stop offset="1" stop-color="#ff7a1a"/></linearGradient>
+  <linearGradient id="nDone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5ff5b0"/><stop offset="1" stop-color="#14b88a"/></linearGradient>
+  <linearGradient id="nLock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a9bd6"/><stop offset="1" stop-color="#4a5aa0"/></linearGradient>
+  <pattern id="spark" width="60" height="60" patternUnits="userSpaceOnUse"><circle cx="10" cy="12" r="1.4" fill="#fff" opacity=".35"/><circle cx="40" cy="44" r="1" fill="#fff" opacity=".3"/></pattern></defs>
+  <rect width="1000" height="600" fill="url(#sea)"/><rect width="1000" height="600" fill="url(#spark)"/>${waves}${boat}${land}${trees}${paths}${marks}${nodes}
+  <g id="hero" transform="translate(${hx+40} ${hy-14})"><g id="heroB"><ellipse cx="0" cy="4" rx="24" ry="7" fill="#0006"/><svg x="-34" y="-66" width="68" height="68" viewBox="0 0 64 64">${avatar(S.p).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg></g></g>${clouds}</svg>`;
+ $('map').querySelectorAll('.node.next').forEach(g=>{g.onclick=()=>goNext();g.onkeydown=e=>{if(e.key===' ')goNext()}});
+ const fin=nxt===5;
+ $('mapTip').innerHTML=fin?'<b>All four monsters defeated!</b> Time to ship.':`<b>Level ${nxt}: ${zname(nxt-1)}</b><br>${CER[nxt-1].name} · click the glowing node`;
+ $('bNext').innerHTML=(fin?'GO TO RELEASE':'PLAY LEVEL '+nxt)+' <kbd>ENTER</kbd>';
+ $('bNext').onclick=goNext;
+}
+let walking=false;
+async function goNext(){
+ if(walking)return;walking=true;const seg=S.done.length,path=$('seg'+seg),hero=$('hero');
+ if(path&&hero){const L=path.getTotalLength(),t0=performance.now(),dur=1100;
+  await new Promise(r=>{const f=now=>{const k=Math.min(1,(now-t0)/dur),e=k<.5?2*k*k:1-(-2*k+2)**2/2,p=path.getPointAtLength(L*e);hero.setAttribute('transform',`translate(${p.x} ${p.y-14-Math.abs(Math.sin(k*18))*8})`);if(Math.random()<.12)SFX.step();k<1?requestAnimationFrame(f):r()};requestAnimationFrame(f)})}
+ walking=false;
+ if(seg>=4)return finish();
+ intro(seg);
+}
+
+/* ---------- level intro ---------- */
+function intro(i){
+ S.key=null;S.lvl=i;const c=P[S.p].c[i],[c1,c2]=LVC[i];
+ $('intro').innerHTML=`<div class="panel">
+   <span class="tag">LEVEL ${i+1} OF 4</span>
+   <h2>${zname(i)}</h2>
+   <p class="cer">${isKid()?cname(i)+' · '+CER[i].name:CER[i].name}</p>
+   <p class="story">${c.story}</p>
+   <div class="chaos"><svg viewBox="0 0 24 24">${ICON.warn}</svg><div><b>If we skip it…</b>${c.chaos}</div></div>
+  </div>
+  <div class="panel">
+   <div class="vs" style="background:radial-gradient(circle at 50% 60%,${c1}66,transparent 70%)"><div>${avatar(S.p)}</div><div class="vsb">VS</div><div class="bz">${bossSvg(i)}</div></div>
+   <div class="bossname">${bname(i)}</div>
+   <p class="taunt">"${isKid()?BOSS[i].tk:BOSS[i].t}"</p>
+   <div class="how"><b>How to play</b>${(isKid()?HOWK:HOW)[i]}</div>
+   <div style="text-align:center;margin-top:18px"><button class="btn" data-enter id="bGo">FIGHT! <kbd>ENTER</kbd></button></div>
+  </div>`;
+ $('bGo').onclick=()=>runLevel(i);
+ show('intro');
+}
+async function runLevel(i){
+ show('play');$('arena').style.background='';$('arena').innerHTML=`<div style="aspect-ratio:8/5;display:grid;place-items:center;background:radial-gradient(circle,${LVC[i][0]}55,transparent 70%)"><span style="font:34px var(--disp)">Get ready…</span></div>`;
+ await countdown();
+ const res=await GAMES[i]();
+ S.key=null;
+ if(S.hearts<=0)return gameOver();
+ if(!res.pass){loseHeart();if(S.hearts<=0)return gameOver();return failScreen(i,res)}
+ S.res=res;S.coins+=res.score;hud();
+ await announce('TIME!',700);
+ bossFight(i,res);
+}
+function failScreen(i,res){
+ S.key=null;SFX.lose();
+ $('fail').innerHTML=`<div class="ribbon">Chaos wins this round</div>
+  <div style="margin:18px auto 6px;max-width:190px;animation:bob 1.4s ease-in-out infinite">${bossSvg(i)}</div>
+  <p style="font:22px var(--disp)">${bname(i)}: "${isKid()?BOSS[i].tk:BOSS[i].t}"</p>
+  <p class="note2">${res.msg||'Not quite enough this time.'} You lost a heart. Try again!</p>
+  <button class="btn" data-enter id="bRetry" style="margin-top:8px">TRY AGAIN <kbd>ENTER</kbd></button>`;
+ $('bRetry').onclick=()=>runLevel(i);
+ show('fail');
+}
+function gameOver(){
+ S.key=null;RUN++;SFX.lose();
+ $('fail').innerHTML=`<div class="ribbon blue">Game over</div>
+  <svg viewBox="0 0 24 24" width="110" height="110" style="display:block;margin:18px auto;opacity:.35;filter:grayscale(1)">${HEART}</svg>
+  <p style="font:24px var(--disp)">Out of hearts. Good news: in Scrum, failure is just data.</p>
+  <p class="note2">Run a quick retro, refill 3 hearts, and retry the level.</p>
+  <button class="btn green" data-enter id="bRetro" style="margin-top:8px">RUN A RETRO &amp; RETRY <kbd>ENTER</kbd></button>`;
+ $('bRetro').onclick=()=>{S.hearts=3;SFX.heart();intro(S.lvl)};
+ show('fail');
+}
+
+/* ---------- mini-game 1: pack the sprint ---------- */
+function gPlan(){return new Promise(done=>{
+ const my=++RUN,it=isKid()?ITEMS.kid:ITEMS.pro,CAP=12,W=800,H=500;
+ $('arena').innerHTML=`<div class="gbar"><span>${isKid()?'Bucket':'Sprint'}</span><div class="capbar"><i id="capi"></i></div><span id="capn">0/${CAP}</span><span class="combo" id="cb"></span><span class="tm" id="tm">30</span></div><canvas id="cv" class="cv"></canvas><p class="ctl">Catch goal work, dodge <b class="r">scope creep</b>. Mouse, finger or ← →</p>`;
+ const cv=$('cv'),ctx=cv.getContext('2d'),A=$('arena');A.style.background='linear-gradient(#0f2370,#3a6ae0 45%,#ff9a7a 78%,#5fd07a 88%,#1f7d45)';
+ let cap=0,score=0,creep=0,t=30,bx=400,tx=400,list=[],spawn=0,last=performance.now(),combo=0,keys={},ended=false,sparks=[],bump=0;
+ const fit=()=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d*r.width/W,0,0,d*r.height/H,0,0)};
+ const ro=new ResizeObserver(fit);ro.observe(cv);
+ const mv=e=>{const r=cv.getBoundingClientRect();tx=(e.clientX-r.left)/r.width*W};
+ cv.addEventListener('pointermove',mv);cv.addEventListener('pointerdown',mv);
+ S.key=e=>{const on=e.type==='keydown';if(['ArrowLeft','ArrowRight','a','d'].includes(e.key)){keys[e.key]=on;e.preventDefault()}};
+ const stars=Array.from({length:50},()=>[Math.random()*W,Math.random()*200,Math.random()*1.8+.4]);
+ const clouds=[[100,90,1],[480,60,.8],[700,150,.6]];
+ const rr=(x,y,w,h,r)=>{ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()};
+ const px=(x,y)=>{const r=cv.getBoundingClientRect(),ar=A.getBoundingClientRect();return [r.left-ar.left+x/W*r.width,r.top-ar.top+y/H*r.height]};
+ const starPath=new Path2D(STARP);
+ const burst=(x,y,col)=>{for(let k=0;k<14;k++){const a=Math.random()*7,v=80+Math.random()*180;sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-80,l:1,c:col})}};
+ const sky=ctx.createLinearGradient(0,0,0,H);
+ function end(){if(ended)return;ended=true;ro.disconnect();
+  const st=cap>=CAP?(creep===0?3:creep<=1?2:1):cap>=8?1:0;
+  done({pass:st>0,stars:st,score:Math.round(score),perf:Math.min(1,cap/CAP)*(creep?.85:1),msg:`You packed ${cap}/${CAP} points of goal work.`})}
+ function loop(now){
+  if(my!==RUN||ended)return;const dt=Math.min(.05,(now-last)/1000);last=now;t-=dt;bump=Math.max(0,bump-dt*4);
+  if(keys.ArrowLeft||keys.a)tx-=580*dt;if(keys.ArrowRight||keys.d)tx+=580*dt;tx=Math.max(90,Math.min(710,tx));bx+=(tx-bx)*Math.min(1,dt*16);
+  spawn-=dt;if(spawn<=0){spawn=Math.max(.38,.7-(30-t)*.012);const r=Math.random(),type=r<.07?'gold':r<.6?'goal':'creep';list.push({x:80+Math.random()*640,y:-30,v:150+Math.random()*80+(30-t)*4,type,label:type==='goal'?rnd(it.goal):type==='creep'?rnd(it.creep):'',pts:type==='goal'?1+(Math.random()*3|0):0,wob:Math.random()*6})}
+  for(const o of list){o.y+=o.v*dt;
+   if(!o.dead&&o.y+20>=432&&o.y<474&&Math.abs(o.x-bx)<135){o.dead=1;const [qx,qy]=px(o.x,410);bump=1;
+    if(o.type==='goal'){cap+=o.pts;combo++;const g=o.pts*60*(1+(combo-1)*.2);score+=g;SFX.coin();burst(o.x,440,'#7affe6');pop(A,qx,qy,'+'+Math.round(g)+(combo>2?' x'+combo:''))}
+    else if(o.type==='gold'){score+=300;SFX.heart();burst(o.x,440,'#ffd23f');if(S.hearts<5){S.hearts++;hud();pop(A,qx,qy,'+1 HEART','#ff8a9b')}else pop(A,qx,qy,'+300')}
+    else{creep++;combo=0;loseHeart();shake();burst(o.x,440,'#ff5d73');pop(A,qx,qy,'SCOPE CREEP! -1','#ff8a9b');if(S.hearts<=0){end();return}}
+   }}
+  list=list.filter(o=>!o.dead&&o.y<H+40);
+  for(const s of sparks){s.vy+=420*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.l-=dt*1.6}sparks=sparks.filter(s=>s.l>0);
+  // sky
+  if(!sky._s){sky.addColorStop(0,'#0f2370');sky.addColorStop(.5,'#3a6ae0');sky.addColorStop(.82,'#ff9a7a');sky.addColorStop(1,'#ffcf7a');sky._s=1}
+  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+  for(const s of stars){ctx.globalAlpha=.3+.5*Math.abs(Math.sin(now/700+s[0]));ctx.fillStyle='#fff';ctx.fillRect(s[0],s[1],s[2],s[2])}ctx.globalAlpha=1;
+  const sg=ctx.createRadialGradient(560,390,10,560,390,170);sg.addColorStop(0,'#fff6c2');sg.addColorStop(.35,'#ffd23f');sg.addColorStop(1,'rgba(255,210,63,0)');ctx.fillStyle=sg;ctx.beginPath();ctx.arc(560,390,170,0,7);ctx.fill();
+  ctx.fillStyle='#ffffffdd';for(const c of clouds){const cx=(c[0]+now/40*c[2])%(W+200)-100;ctx.beginPath();ctx.ellipse(cx,c[1],60*c[2],16*c[2],0,0,7);ctx.ellipse(cx+18*c[2],c[1]-12*c[2],30*c[2],18*c[2],0,0,7);ctx.fill()}
+  ctx.fillStyle='#4a3fa8';ctx.beginPath();ctx.moveTo(0,420);[[90,330],[170,390],[280,300],[380,400],[470,340],[560,410],[660,310],[760,390],[800,360],[800,500],[0,500]].forEach(p=>ctx.lineTo(...p));ctx.fill();
+  ctx.fillStyle='#ffffffcc';[[280,300],[660,310]].forEach(([x,y])=>{ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-22,y+26);ctx.lineTo(x-8,y+20);ctx.lineTo(x,y+30);ctx.lineTo(x+10,y+20);ctx.lineTo(x+22,y+26);ctx.fill()});
+  const hg=ctx.createLinearGradient(0,440,0,500);hg.addColorStop(0,'#5fd07a');hg.addColorStop(1,'#1f7d45');ctx.fillStyle=hg;ctx.beginPath();ctx.moveTo(0,470);ctx.quadraticCurveTo(200,440,400,462);ctx.quadraticCurveTo(600,484,800,456);ctx.lineTo(800,500);ctx.lineTo(0,500);ctx.fill();
+  // items
+  for(const o of list){const w=140;ctx.save();ctx.translate(o.x,o.y);ctx.rotate(Math.sin(now/300+o.wob)*.07);
+   if(o.type==='gold'){const s=2.6+Math.sin(now/120)*.2;ctx.shadowColor='#ffd23f';ctx.shadowBlur=24;ctx.scale(s,s);ctx.translate(-12,-12);ctx.fillStyle='#ffd23f';ctx.fill(starPath);ctx.shadowBlur=0;ctx.strokeStyle='#b9500b';ctx.lineWidth=1.2;ctx.stroke(starPath);ctx.restore();continue}
+   const g=o.type==='goal';
+   ctx.fillStyle='#0b1a5266';rr(-w/2,-17,w,44,14);ctx.fill();
+   const cg=ctx.createLinearGradient(0,-22,0,22);if(g){cg.addColorStop(0,'#8affea');cg.addColorStop(1,'#14b8a0')}else{cg.addColorStop(0,'#ff9aa8');cg.addColorStop(1,'#e0304a')}
+   ctx.fillStyle=cg;rr(-w/2,-22,w,44,14);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();
+   ctx.fillStyle='#ffffff55';rr(-w/2+6,-19,w-12,14,8);ctx.fill();
+   ctx.fillStyle=g?'#053a35':'#fff';ctx.font='900 15px Nunito, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+   ctx.fillText(o.label,g?-12:8,1);
+   if(g){ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(w/2-20,0,13,0,7);ctx.fill();ctx.strokeStyle='#b9500b';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#5a1606';ctx.font='17px "Lilita One", sans-serif';ctx.fillText(o.pts,w/2-20,1)}
+   else{ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.moveTo(-w/2+20,-11);ctx.lineTo(-w/2+31,9);ctx.lineTo(-w/2+9,9);ctx.closePath();ctx.fill();ctx.fillStyle='#5a1606';ctx.fillRect(-w/2+19,-5,2.4,8);ctx.fillRect(-w/2+19,5,2.4,2.4)}
+   ctx.restore()}
+  // basket: treasure chest
+  const by=432+bump*6;
+  ctx.fillStyle='#0b1a5555';ctx.beginPath();ctx.ellipse(bx,486,92,10,0,0,7);ctx.fill();
+  const bg=ctx.createLinearGradient(0,by,0,by+50);bg.addColorStop(0,'#ffcf4a');bg.addColorStop(1,'#e8860c');
+  ctx.fillStyle=bg;rr(bx-86,by,172,50,14);ctx.fill();ctx.strokeStyle='#8a4a12';ctx.lineWidth=4;ctx.stroke();
+  ctx.fillStyle='#8a4a12';ctx.fillRect(bx-56,by,8,50);ctx.fillRect(bx+48,by,8,50);
+  ctx.fillStyle='#ffffff66';rr(bx-80,by+4,160,10,5);ctx.fill();
+  ctx.fillStyle='#5a2a06';rr(bx-44,by+30,88,12,6);ctx.fill();
+  const mg=ctx.createLinearGradient(bx-44,0,bx+44,0);mg.addColorStop(0,'#7affe6');mg.addColorStop(1,'#14b8a0');ctx.fillStyle=mg;rr(bx-44,by+30,88*Math.min(1,cap/CAP),12,6);ctx.fill();
+  ctx.fillStyle='#5a2a06';ctx.font='17px "Lilita One", sans-serif';ctx.textAlign='center';ctx.fillText(isKid()?'BUCKET':'SPRINT',bx,by+20);
+  for(const s of sparks){ctx.globalAlpha=Math.max(0,s.l);ctx.fillStyle=s.c;ctx.beginPath();ctx.arc(s.x,s.y,4*s.l+1,0,7);ctx.fill()}ctx.globalAlpha=1;
+  $('capi').style.width=Math.min(100,cap/CAP*100)+'%';$('capn').textContent=Math.min(cap,CAP)+'/'+CAP;const tm=$('tm');tm.textContent=Math.max(0,Math.ceil(t));tm.classList.toggle('low',t<6);$('cb').textContent=combo>2?'COMBO x'+combo:'';
+  if(cap>=CAP||t<=0){end();return}
+  requestAnimationFrame(loop)}
+ requestAnimationFrame(loop);
+})}
+
+/* ---------- mini-game 2: 15-second stand-up ---------- */
+function gDaily(){return new Promise(done=>{
+ const my=++RUN,m=isKid()?MOLES.kid:MOLES.pro,A=$('arena');
+ $('arena').innerHTML=`<div class="gbar"><span>Helped <b id="hn">0</b></span><span class="combo" id="cb"></span><span class="tm" id="tm">15.0</span></div>
+  <div class="dojo"><div class="holes" id="holes">${Array.from({length:9},(_,i)=>`<button class="hole" data-h="${i}" aria-label="Spot ${i+1}"><span class="k">${i+1}</span><div class="mole"><div class="bub"></div><div class="tm8"></div></div><span class="rim"></span></button>`).join('')}</div></div>
+  <p class="ctl">Tap the <b class="r">blocked</b> teammates. Ramblers cost 2 seconds. Keys 1–9.</p>`;
+ const holes=[...document.querySelectorAll('.hole')],Hs=Array(9).fill(null);
+ let t=15,helped=0,missed=0,combo=0,score=0,next=0,ended=false,last=performance.now();
+ function up(i){const type=Math.random()<.68?'b':'r',h=holes[i],now=performance.now();
+  Hs[i]={type,until:now+Math.max(700,1250-(15-t)*35)};
+  const bub=h.querySelector('.bub');bub.className='bub '+type;bub.textContent=(type==='b'?'! ':'')+rnd(m[type]);
+  h.querySelector('.tm8').innerHTML=teammate(type);
+  h.classList.add('up')}
+ function down(i){Hs[i]=null;holes[i].classList.remove('up','hit')}
+ function whack(i){const h=Hs[i];if(!h||ended)return;const r=holes[i].getBoundingClientRect(),ar=A.getBoundingClientRect(),x=r.left-ar.left+r.width/2,y=r.top-ar.top+10;
+  if(h.type==='b'){helped++;combo++;const g=Math.round(80*(1+(combo-1)*.25));score+=g;SFX.coin();pop(A,x,y,'+'+g+(combo>2?' x'+combo:''));holes[i].classList.add('hit');setTimeout(()=>down(i),120);Hs[i]=null}
+  else{t-=2;combo=0;SFX.hit();shake();pop(A,x,y,'-2s RAMBLE!','#ff8a9b');down(i)}}
+ holes.forEach((h,i)=>h.onpointerdown=e=>{e.preventDefault();whack(i)});
+ S.key=e=>{if(e.type==='keydown'&&/^[1-9]$/.test(e.key))whack(+e.key-1)};
+ function loop(now){if(my!==RUN||ended)return;const dt=Math.min(.05,(now-last)/1000);last=now;t-=dt;
+  Hs.forEach((h,i)=>{if(h&&now>h.until){if(h.type==='b'){missed++;combo=0}down(i)}});
+  if(now>next){const free=Hs.map((h,i)=>h?null:i).filter(i=>i!==null);if(free.length>2)up(rnd(free));if(Math.random()<.25&&free.length>4)up(rnd(free.filter(i=>!Hs[i])));next=now+Math.max(330,640-(15-t)*22)}
+  const tm=$('tm');tm.textContent=Math.max(0,t).toFixed(1);tm.classList.toggle('low',t<4);$('hn').textContent=helped;$('cb').textContent=combo>2?'COMBO x'+combo:'';
+  if(t<=0){ended=true;holes.forEach((_,i)=>down(i));const st=helped>=11?3:helped>=8?2:helped>=5?1:0;
+   done({pass:st>0,stars:st,score,perf:Math.min(1,helped/11),msg:`You helped ${helped} blocked teammates (need 5).`});return}
+  requestAnimationFrame(loop)}
+ requestAnimationFrame(loop);
+})}
+
+/* ---------- mini-game 3: show & adapt ---------- */
+function gReview(){return new Promise(done=>{
+ const my=++RUN,A=$('arena'),ROUNDS=8,who=isKid()?'Grandma wants':S.p==='ceo'?'The market wants':'Customer wants';
+ const custK=S.p==='ceo'||isKid()?'mgr':'ceo';
+ $('arena').innerHTML=`<div class="gbar"><span>Round <b id="rn">1</b>/${ROUNDS}</span><span>Hits <b id="hn">0</b></span><span class="combo" id="cb"></span></div>
+  <div class="stagebg"><div class="valance"></div><div class="rv"><div class="cust">${avatar(custK,'av')}<div class="wish"><small>${who}</small><div id="wish"></div></div></div>
+  <div class="tbar"><i id="tb"></i></div><div class="opts4" id="o4"></div><div class="flash" id="fl">New feedback!</div></div></div>
+  <p class="ctl">Tap the matching increment or press 1–4.</p>`;
+ let r=0,hits=0,combo=0,score=0,ended=false,lock=false,want=null,opts=[],deadline=0,changed=false,t0=0;
+ function round(){if(my!==RUN)return;if(r>=ROUNDS||S.hearts<=0)return finishG();lock=false;changed=false;
+  const all=[];SHAPES.forEach(s=>SCOL.forEach(c=>all.push([s,c])));opts=shuffle(all).slice(0,4);want=rnd(opts);
+  $('wish').innerHTML=shp(...want);$('rn').textContent=r+1;
+  $('o4').innerHTML=opts.map((o,i)=>`<button class="inc" data-i="${i}">${shp(...o)}<span>${i+1}</span></button>`).join('');
+  $('o4').querySelectorAll('.inc').forEach(b=>b.onclick=()=>pick(+b.dataset.i));
+  const dur=Math.max(2300,4600-r*300);t0=performance.now();deadline=t0+dur;requestAnimationFrame(tick)}
+ function tick(now){if(my!==RUN||lock)return;const left=deadline-now,tot=deadline-t0;$('tb').style.width=Math.max(0,left/tot*100)+'%';
+  if((r===2||r===5||r===7)&&!changed&&now-t0>900){changed=true;const others=opts.filter(o=>o!==want);want=rnd(others);$('wish').innerHTML=shp(...want);$('fl').classList.add('on');SFX.tick();setTimeout(()=>$('fl').classList.remove('on'),800);deadline+=900}
+  if(left<=0)return pick(-1);requestAnimationFrame(tick)}
+ function pick(i){if(lock||ended)return;lock=true;const btns=[...$('o4').children],ok=i>=0&&opts[i]===want,wi=opts.indexOf(want);
+  btns[wi].classList.add('ok');const rect=(btns[i>=0?i:wi]).getBoundingClientRect(),ar=A.getBoundingClientRect(),x=rect.left-ar.left+rect.width/2,y=rect.top-ar.top;
+  if(ok){hits++;combo++;const g=Math.round(140*(1+(combo-1)*.25));score+=g;SFX.coin();pop(A,x,y,'+'+g+(combo>2?' x'+combo:''))}
+  else{if(i>=0)btns[i].classList.add('no');combo=0;loseHeart();shake();pop(A,x,y,i<0?'TOO SLOW! -1':'WRONG THING! -1','#ff8a9b')}
+  $('hn').textContent=hits;$('cb').textContent=combo>2?'COMBO x'+combo:'';r++;setTimeout(round,520)}
+ function finishG(){if(ended)return;ended=true;const st=hits>=7?3:hits>=6?2:hits>=5?1:0;done({pass:st>0,stars:st,score,perf:hits/ROUNDS,msg:`You matched ${hits}/${ROUNDS} requests (need 5).`})}
+ S.key=e=>{if(e.type==='keydown'&&/^[1-4]$/.test(e.key))pick(+e.key-1)};
+ round();
+})}
+
+/* ---------- mini-game 4: sticky-note sort ---------- */
+function gRetro(){return new Promise(done=>{
+ const my=++RUN,A=$('arena'),N=isKid()?NOTES.kid:NOTES.pro;
+ const deck=shuffle([...shuffle(N.keep).slice(0,4).map(t=>[t,0]),...shuffle(N.imp).slice(0,4).map(t=>[t,1]),...shuffle(N.junk).slice(0,2).map(t=>[t,2])]);
+ const LBL=isKid()?['Keep doing','Make better','Not nice']:['Keep doing','Improve','Not helpful'],NC=['#ffe58a','#ffc2d1','#b8f5e4','#c9e2ff'];
+ $('arena').innerHTML=`<div class="gbar"><span>Note <b id="rn">1</b>/${deck.length}</span><span>Sorted <b id="hn">0</b></span><span class="combo" id="cb"></span></div>
+  <div class="cork"><div class="track" id="trk"><div class="note" id="nt"></div><div class="floor"></div></div>
+  <div class="bins"><button class="bin keep" data-b="0"><svg viewBox="0 0 24 24">${ICON.keep}</svg>${LBL[0]}<small>1 · ←</small></button><button class="bin imp" data-b="1"><svg viewBox="0 0 24 24">${ICON.imp}</svg>${LBL[1]}<small>2 · ↓</small></button><button class="bin junk" data-b="2"><svg viewBox="0 0 24 24">${ICON.junk}</svg>${LBL[2]}<small>3 · →</small></button></div></div>
+  <p class="ctl">Blame and hopelessness go in ${LBL[2]}. Retros fix systems, not people.</p>`;
+ let k=0,hits=0,combo=0,score=0,lock=false,ended=false,y=0,t0=0,dur=0;
+ const nt=$('nt'),trk=$('trk');
+ function next(){if(my!==RUN)return;if(k>=deck.length)return fin();lock=false;nt.textContent=deck[k][0];nt.style.background=rnd(NC);nt.style.outline='none';nt.style.transform='translateX(-50%) rotate('+(Math.random()*6-3)+'deg)';$('rn').textContent=k+1;dur=Math.max(2700,4800-k*220);t0=performance.now();requestAnimationFrame(fall)}
+ function fall(now){if(my!==RUN||lock)return;const maxY=trk.clientHeight-nt.offsetHeight-12,p=(now-t0)/dur;y=p*maxY;nt.style.top=y+'px';if(p>=1)return sort(-1);requestAnimationFrame(fall)}
+ function sort(b){if(lock||ended)return;lock=true;const ok=b===deck[k][1],r=nt.getBoundingClientRect(),ar=A.getBoundingClientRect(),x=r.left-ar.left+r.width/2,yy=r.top-ar.top;
+  if(ok){hits++;combo++;const g=Math.round(110*(1+(combo-1)*.25));score+=g;SFX.coin();pop(A,x,yy,'+'+g+(combo>2?' x'+combo:''));nt.style.outline='5px solid #2de2c6'}
+  else{combo=0;SFX.hit();shake();nt.style.outline='5px solid #ff5d73';pop(A,x,yy,(b<0?'MISSED! ':'')+'→ '+LBL[deck[k][1]],'#ff8a9b')}
+  $('hn').textContent=hits;$('cb').textContent=combo>2?'COMBO x'+combo:'';k++;setTimeout(next,ok?380:900)}
+ function fin(){if(ended)return;ended=true;const st=hits>=9?3:hits>=8?2:hits>=6?1:0;done({pass:st>0,stars:st,score,perf:hits/deck.length,msg:`You sorted ${hits}/${deck.length} notes correctly (need 6).`})}
+ A.querySelectorAll('.bin').forEach(b=>b.onclick=()=>sort(+b.dataset.b));
+ S.key=e=>{if(e.type!=='keydown')return;const m={'1':0,'2':1,'3':2,ArrowLeft:0,ArrowDown:1,ArrowRight:2}[e.key];if(m!==undefined){e.preventDefault();sort(m)}};
+ next();
+})}
+const GAMES=[gPlan,gDaily,gReview,gRetro];
+
+/* ---------- boss fight ---------- */
+function bossFight(i,res){
+ const my=++RUN,c=P[S.p].c[i],opts=shuffle(c.o.map((o,j)=>({o,j}))),[c1,c2]=LVC[i];let hp=100,wrong=0,deadline=0,t0=0,over=false;
+ $('boss').innerHTML=`<div class="bside" style="background:radial-gradient(circle at 50% 65%,${c1}aa,${c2}55 45%,#081236 80%)"><div class="bn">${bname(i)}</div><div class="hp"><i id="hp"></i></div><div class="hpl" id="hpl">HP 100</div><div class="plat"><div class="bsvg" id="bs">${bossSvg(i)}</div></div><p class="taunt" style="color:#fff">"${isKid()?BOSS[i].tk:BOSS[i].t}"</p></div>
+  <div class="bq"><span class="tag">FINAL BLOW: ANSWER RIGHT</span><p class="q">${c.q}</p><div class="tbar" style="margin:0 0 14px"><i id="btb"></i></div>
+  <div class="opts">${opts.map(({o,j},k)=>`<button class="opt" data-j="${j}" disabled><kbd>${k+1}</kbd><span>${o[0]}</span></button>`).join('')}</div><p class="fb" id="bfb"></p></div>`;
+ show('boss');
+ const btns=[...$('boss').querySelectorAll('.opt')],bs=$('bs');
+ const hurt=()=>{bs.classList.remove('hurt');void bs.offsetWidth;bs.classList.add('hurt')};
+ setTimeout(()=>{if(my!==RUN)return;hp=Math.round(100-res.perf*70);$('hp').style.width=hp+'%';$('hpl').textContent='HP '+hp;hurt();SFX.hit();
+  $('bfb').textContent=`Your ${cname(i)} combo hit for ${100-hp} damage! Answer to land the final blow.`;
+  btns.forEach(b=>b.disabled=false);startT()},600);
+ function startT(){t0=performance.now();deadline=t0+25000;requestAnimationFrame(tk)}
+ function tk(now){if(my!==RUN||over)return;const l=deadline-now;$('btb').style.width=Math.max(0,l/250)+'%';if(l<=0){loseHeart();wrong++;$('bfb').textContent='Too slow! The boss strikes back. -1 heart';if(S.hearts<=0){over=true;return gameOver()}startT();return}requestAnimationFrame(tk)}
+ function answer(b){if(over||b.disabled)return;const o=c.o[+b.dataset.j];
+  if(o[1]){over=true;b.classList.add('ok');btns.forEach(x=>x.disabled=true);$('bfb').textContent=o[2];hp=0;$('hp').style.width='0%';$('hpl').textContent='HP 0';SFX.win();bs.classList.add('ko');
+   const bonus=wrong?0:200;S.coins+=bonus;hud();confetti();
+   setTimeout(async()=>{await announce('K.O.!',900);reward(i,res,bonus)},700)}
+  else{b.classList.add('no');b.disabled=true;wrong++;loseHeart();$('bfb').textContent=o[2]+' The boss strikes back! -1 heart';const a=$('boss');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake');if(S.hearts<=0){over=true;setTimeout(gameOver,900)}}}
+ btns.forEach(b=>b.onclick=()=>answer(b));
+ S.key=e=>{if(e.type==='keydown'&&/^[1-3]$/.test(e.key)&&btns[+e.key-1])answer(btns[+e.key-1])};
+}
+
+/* ---------- reward ---------- */
+function medal(i){const[c1,c2]=LVC[i];return `<svg viewBox="0 0 48 48"><path d="M14 2h8l4 14h-8zM34 2h-8l-4 14h8z" fill="${c2}"/><circle cx="24" cy="30" r="16" fill="#ffd23f" stroke="#b9500b" stroke-width="2.5"/><circle cx="24" cy="30" r="11" fill="${c1}"/><text x="24" y="36" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="15" fill="#fff">${i+1}</text></svg>`}
+function reward(i,res,bonus){
+ S.key=null;const c=P[S.p].c[i];if(!S.done.includes(i))S.done.push(i);S.stars[i]=Math.max(S.stars[i],res.stars);hud();
+ $('reward').innerHTML=`<div class="burst"></div><div class="ribbon gold">Level clear!</div>
+  <div class="stars" id="rst">${[0,1,2].map(()=>`<svg viewBox="0 0 24 24">${STAR}</svg>`).join('')}</div>
+  <div class="medal">${medal(i)}Badge unlocked: ${CER[i].badge}</div>
+  <p class="note2">+${res.score} coins from the mini-game${bonus?' · +200 flawless boss bonus':''}</p>
+  <h3 style="font-size:30px;margin-top:8px">Why ${cname(i)} matters</h3>
+  <ul class="why">${c.why.map(w=>`<li><svg viewBox="0 0 24 24">${CHECK}</svg>${w}</li>`).join('')}</ul>
+  <div class="say"><small>SAY THIS TO A ${P[S.p].label.toUpperCase()}</small>${c.say}</div>
+  <p class="fact">${CER[i].fact}</p>
+  <button class="btn" data-enter id="bCont">${i<3?'BACK TO MAP':'TO RELEASE DAY'} <kbd>ENTER</kbd></button>`;
+ show('reward');
+ [...$('rst').children].forEach((s,k)=>{if(k<res.stars)setTimeout(()=>{s.classList.add('on');SFX.coin()},350+k*350)});
+ $('bCont').onclick=()=>{renderMap();show('map')};
+}
+
+/* ---------- end ---------- */
+const TROPHY=`<svg class="trophy" viewBox="0 0 120 130"><defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".5" stop-color="#ffd23f"/><stop offset="1" stop-color="#e08a00"/></linearGradient></defs><path d="M30 14h60v26c0 22-14 38-30 38S30 62 30 40z" fill="url(#tg)" stroke="#b9500b" stroke-width="3"/><path d="M30 22H14c0 18 8 28 18 30M90 22h16c0 18-8 28-18 30" stroke="#ffb31a" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="52" y="76" width="16" height="20" fill="#ffb31a"/><rect x="34" y="96" width="52" height="12" rx="3" fill="#ff7a1a" stroke="#b9500b" stroke-width="2"/><rect x="26" y="108" width="68" height="16" rx="4" fill="#4a3fa8"/><path d="M${60} 28l5 11 12 1-9 8 3 12-11-7-11 7 3-12-9-8 12-1z" fill="#fff"/><path d="M40 20c0 12 2 24 8 32" stroke="#fff" stroke-width="5" opacity=".5" fill="none" stroke-linecap="round"/></svg>`;
+function finish(){
+ const p=P[S.p],tot=S.stars.reduce((a,b)=>a+b,0);
+ $('endWho').textContent='EXPLAINED TO A '+p.label.toUpperCase();
+ $('trophy').innerHTML=TROPHY;
+ $('endStars').innerHTML=Array.from({length:12},(_,k)=>`<svg viewBox="0 0 24 24" class="${k<tot?'':'off'}">${STAR}</svg>`).join('');
+ $('endRank').textContent=tot>=12?'Scrum Legend':tot>=9?'Agile Ace':tot>=6?'Sprint Hero':'Rookie Adventurer';
+ $('endCoins').textContent=tot+'/12 stars · '+S.coins+' coins · '+S.hearts+' hearts left';
+ $('sheet').innerHTML=p.c.map((c,i)=>`<li><b>${cname(i)}:</b> ${c.say}</li>`).join('');
+ S.on=[1,1,1,1];sim();show('end');SFX.win();confetti(220);setTimeout(()=>confetti(160),700);
+}
+const MET=[['Knows what to build',[1,0,.3,0]],['Problems caught early',[.2,1,.3,0]],['Builds what people want',[.4,0,1,0]],['Gets better each sprint',[0,.2,.2,1]]];
+function sim(){
+ const p=P[S.p];
+ $('toggles').innerHTML=CER.map((c,i)=>`<button class="tg" aria-pressed="${!!S.on[i]}" data-i="${i}">${p.names?p.names[i]:c.short}</button>`).join('');
+ $('toggles').querySelectorAll('.tg').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;S.on[i]=S.on[i]?0:1;S.on[i]?SFX.coin():SFX.hit();sim()});
+ let tot=0;
+ $('bars').innerHTML=MET.map(([n,w])=>{let v=100;w.forEach((x,i)=>{if(!S.on[i])v-=x*70});v=Math.max(6,Math.round(v));tot+=v;const col=v>70?'linear-gradient(#7affe6,#14b8a0)':v>40?'linear-gradient(#ffe066,#ffb31a)':'linear-gradient(#ff9aa8,#e0304a)';return `<div class="bar"><div><span>${n}</span><span>${v}%</span></div><div class="track2"><i style="width:${v}%;background:${col}"></i></div></div>`}).join('');
+ const avg=tot/4,off=S.on.filter(x=>!x).length;
+ $('verdict').textContent=off===0?'All ceremonies on: a healthy sprint!':avg>60?'Wobbly. Things are starting to slip.':avg>35?'Trouble. The team is guessing and redoing work.':'Total chaos. The monsters win.';
+ $('oops').innerHTML=CER.map((c,i)=>S.on[i]?'':`<p class="oops"><b>No ${(p.names?p.names[i]:c.short).toLowerCase()}:</b> ${p.c[i].chaos}</p>`).join('');
+}
+$('bCopy').onclick=async()=>{const p=P[S.p],txt='Why Scrum ceremonies matter (for a '+p.label.toLowerCase()+')\n'+p.c.map((c,i)=>(i+1)+'. '+cname(i)+': '+c.say).join('\n');
+ try{await navigator.clipboard.writeText(txt);$('bCopy').textContent='COPIED!'}catch(e){$('bCopy').textContent='SELECT THE LIST'}setTimeout(()=>$('bCopy').textContent='COPY',2200)};
+$('bAgain').onclick=()=>{RUN++;show('select')};
+$('hLogo').onclick=()=>{RUN++;S.key=null;show('title')};
+$('hMute').onclick=()=>{S.mute=!S.mute;hud()};
+
+addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&!e.repeat){const b=document.querySelector('.screen.on [data-enter]');if(b&&!b.disabled&&!S.key){e.preventDefault();b.click();return}}
+ if(S.key)S.key(e)});
+addEventListener('keyup',e=>{if(S.key)S.key(e)});
+window.SQ={get S(){return S},GAMES,intro,bossFight,reward,finish,newGame,renderMap,show};
+hud();
+}
+</script>
+</body>
+</html>
